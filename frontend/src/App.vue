@@ -88,7 +88,9 @@ function reuse(item) {
   editor.value.value = savedLatex(item)
   restored = { expression: item.expression, latex: editor.value.value }
   showPanel(0)
-  editor.value.focus()
+  // Use the field's native focus delegation so consecutive actions move focus immediately.
+  HTMLElement.prototype.focus.call(editor.value, { preventScroll: true })
+  editor.value.scrollIntoView({ block: 'nearest', inline: 'nearest' })
 }
 
 async function solve() {

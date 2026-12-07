@@ -114,8 +114,17 @@ test('restores a stacked fraction and can edit a legacy power', async ({ page, r
 
   await history.getByRole('button', { name: 'Usar no editor: ((2+3)/(4))', exact: true }).first().click()
   await expect(field).toHaveJSProperty('value', '\\frac{2+3}{4}')
+  await expect(field).toBeFocused()
 
-  await history.getByRole('button', { name: 'Usar no editor: 2^(1+2)', exact: true }).first().click()
+  const usePower = history.getByRole('button', { name: 'Usar no editor: 2^(1+2)', exact: true }).first()
+  const useFraction = await history.getByRole('button', { name: 'Usar no editor: ((2+3)/(4))', exact: true }).first().elementHandle()
+  // Switch again within the same event turn, before MathLive settles the previous focus.
+  await usePower.evaluate((power, fraction) => {
+    fraction.focus()
+    fraction.click()
+    power.focus()
+    power.click()
+  }, useFraction)
   await expect(field).toBeFocused()
   await expect(field).toHaveJSProperty('value', '2^{1+2}')
   await field.press('End')

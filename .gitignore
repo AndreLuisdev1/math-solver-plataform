@@ -1,0 +1,12 @@
+node_modules/
+dist/
+__pycache__/
+.venv/
+.env
+test-results/
+playwright-report/
+graphify-out/
+/.agents/skills/better-*/
+/.agents/skills/interface-review/
+/.agents/skills/floorplan/
+/floorplan/

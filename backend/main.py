@@ -1,0 +1,87 @@
+import asyncio
+import os
+from contextlib import asynccontextmanager
+from datetime import datetime
+
+import psycopg
+from fastapi import FastAPI, HTTPException
+from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
+from pydantic import BaseModel, Field
+
+from engine import CalculationError, calculate
+
+
+def connect():
+    return psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row, connect_timeout=5)
+
+
+def init_database():
+    with connect() as db:
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS calculations (
+                id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+                expression text NOT NULL,
+                result text NOT NULL,
+                steps jsonb NOT NULL,
+                created_at timestamptz NOT NULL DEFAULT now()
+            )
+        """)
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    for attempt in range(10):
+        try:
+            await asyncio.to_thread(init_database)
+            break
+        except psycopg.OperationalError:
+            if attempt == 9:
+                raise
+            await asyncio.sleep(1)
+    yield
+
+
+
+app = FastAPI(title="Math Solver Platform", lifespan=lifespan)
+
+
+class CalculationInput(BaseModel):
+    expression: str = Field(max_length=160)
+
+
+class Step(BaseModel):
+    rule: str
+    equation: str
+
+
+class Calculation(BaseModel):
+    id: int
+    expression: str
+    result: str
+    steps: list[Step]
+    created_at: datetime
+
+
+@app.get("/api/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.post("/api/calculations", status_code=201, response_model=Calculation)
+def create_calculation(request: CalculationInput):
+    try:
+        item = calculate(request.expression)
+    except CalculationError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    with connect() as db:
+        return db.execute(
+            "INSERT INTO calculations (expression, result, steps) VALUES (%s, %s, %s) RETURNING *",
+            (item["expression"], item["result"], Jsonb(item["steps"])),
+        ).fetchone()
+
+
+@app.get("/api/calculations", response_model=list[Calculation])
+def list_calculations():
+    with connect() as db:
+        return db.execute("SELECT * FROM calculations ORDER BY id DESC LIMIT 30").fetchall()

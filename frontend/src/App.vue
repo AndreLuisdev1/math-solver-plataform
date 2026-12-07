@@ -1,0 +1,230 @@
+<script setup>
+import { onMounted, ref } from 'vue'
+import { toExpression } from './notation.js'
+
+const theme = ref(document.documentElement.dataset.theme || 'system')
+const themes = [
+  { id: 'system', label: 'Sistema', icon: 'M3 4h18v13H3z M8 21h8m-4-4v4' },
+  { id: 'light', label: 'Claro', icon: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19' },
+  { id: 'dark', label: 'Escuro', icon: 'M20.5 15a9 9 0 0 1-11.5-11.5A9 9 0 1 0 20.5 15z' },
+]
+
+function setTheme(value) {
+  theme.value = value
+  if (value === 'system') document.documentElement.removeAttribute('data-theme')
+  else document.documentElement.dataset.theme = value
+
+  try {
+    if (value === 'system') localStorage.removeItem('math-solver-theme')
+    else localStorage.setItem('math-solver-theme', value)
+  } catch {
+    // The theme still applies when the browser blocks storage.
+  }
+}
+
+const stage = ref(null)
+const visiblePanel = ref(0)
+const panels = ['Expressão', 'Resolução']
+
+function showPanel(index) {
+  const rail = stage.value
+  if (!rail || rail.scrollWidth <= rail.clientWidth) return
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  rail.scrollTo({ left: rail.children[index].offsetLeft, behavior: reduced ? 'instant' : 'smooth' })
+}
+
+function reflectPanel() {
+  const rail = stage.value
+  visiblePanel.value = rail.scrollLeft >= rail.children[1].offsetLeft / 2 ? 1 : 0
+}
+
+const editor = ref(null)
+const active = ref(null)
+const history = ref([])
+const error = ref('')
+const historyError = ref('')
+const loadingHistory = ref(true)
+const busy = ref(false)
+const example = String.raw`(3+5)\times 2`
+const symbols = [
+  ['+', '+', 'Somar'], ['−', '-', 'Subtrair'], ['×', '\\times', 'Multiplicar'], ['÷', '\\div', 'Dividir'],
+  ['( )', '\\left(#0\\right)', 'Inserir parênteses'], ['xⁿ', '#@^{#?}', 'Inserir potência'], ['a⁄b', '\\frac{#@}{#?}', 'Inserir fração'],
+]
+
+function insert(latex) {
+  editor.value.insert(latex, { focus: true })
+}
+
+function useExample() {
+  editor.value.value = example
+  editor.value.focus()
+  error.value = ''
+}
+
+async function loadHistory() {
+  loadingHistory.value = true
+  historyError.value = ''
+  try {
+    const response = await fetch('/api/calculations')
+    if (!response.ok) throw new Error()
+    history.value = await response.json()
+  } catch {
+    historyError.value = 'Não foi possível carregar o histórico.'
+  } finally {
+    loadingHistory.value = false
+  }
+}
+
+function select(item) {
+  active.value = item
+  error.value = ''
+  showPanel(1)
+}
+
+async function solve() {
+  if (busy.value) return
+  error.value = ''
+  let expression
+  try {
+    expression = toExpression(editor.value.value)
+  } catch (exception) {
+    error.value = exception.message
+    return
+  }
+  if (!expression.trim() || expression.length > 160) {
+    error.value = 'Digite uma expressão com até 160 caracteres.'
+    return
+  }
+  busy.value = true
+  try {
+    const response = await fetch('/api/calculations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ expression }),
+    })
+    if (response.status === 422) {
+      const { detail } = await response.json()
+      error.value = typeof detail === 'string' ? detail : 'Confira a expressão digitada.'
+      return
+    }
+    if (!response.ok) throw new Error()
+    select(await response.json())
+    await loadHistory()
+  } catch {
+    error.value = 'Não foi possível calcular. Tente novamente.'
+  } finally {
+    busy.value = false
+  }
+}
+
+onMounted(loadHistory)
+</script>
+
+<template>
+  <main class="workspace">
+    <header class="masthead">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M22 8H10l6 8-6 8h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Math Solver
+      </div>
+      <div class="theme-picker" role="group" aria-label="Tema" :data-theme-choice="theme">
+        <button
+          v-for="{ id, label, icon } in themes"
+          :key="id"
+          type="button"
+          :aria-label="label"
+          :aria-pressed="theme === id"
+          :title="label"
+          @click="setTheme(id)"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path :d="icon"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="intro" aria-labelledby="title">
+      <div class="intro-copy">
+        <h1 id="title">Calcule passo a passo</h1>
+        <p>Veja a ordem das operações e o resultado de cada etapa</p>
+      </div>
+      <img class="intro-art" src="/images/abertura-calculo.webp" alt="" width="1200" height="500" fetchpriority="high" decoding="async">
+    </section>
+
+    <div class="panel-nav" role="group" aria-label="Painéis da calculadora">
+      <button
+        v-for="(label, index) in panels"
+        :key="label"
+        type="button"
+        :aria-pressed="visiblePanel === index"
+        :aria-controls="index === 0 ? 'editor-panel' : 'resolution-panel'"
+        @click="showPanel(index)"
+      >{{ label }}</button>
+    </div>
+    <div ref="stage" class="workbench" @scroll.passive="reflectPanel">
+      <form id="editor-panel" class="editor panel" aria-labelledby="editor-heading" @submit.prevent="solve">
+        <h2 id="editor-heading">Expressão</h2>
+        <math-field
+          ref="editor"
+          aria-label="Expressão matemática" aria-describedby="expression-help" :aria-invalid="!!error" :aria-errormessage="error ? 'expression-error' : undefined"
+          @keydown.enter.prevent="solve"
+          @input="error = ''"
+        ></math-field>
+        <p id="expression-help" class="field-help">Use o teclado ou os símbolos abaixo</p>
+
+        <div class="symbols" aria-label="Símbolos matemáticos">
+          <button v-for="[label, latex, name] in symbols" :aria-label="name" :key="label" type="button" @click="insert(latex)">
+            {{ label }}
+          </button>
+        </div>
+
+        <p v-if="error" id="expression-error" class="error" role="alert">{{ error }}</p>
+        <div class="actions">
+          <button class="primary" type="submit" :disabled="busy">{{ busy ? 'Calculando…' : 'Calcular' }}</button>
+          <button type="button" class="example" @click="useExample">Usar exemplo</button>
+        </div>
+      </form>
+
+      <section id="resolution-panel" class="resolution panel" aria-labelledby="resolution-heading" aria-live="polite">
+        <h2 id="resolution-heading">Resolução</h2>
+        <template v-if="active">
+          <Transition name="result" mode="out-in" appear>
+            <div :key="active.id" class="answer">
+              <span>Resultado</span>
+              <output data-testid="result">{{ active.result }}</output>
+            </div>
+          </Transition>
+          <ol v-if="active.steps.length" class="steps">
+            <li v-for="(step, index) in active.steps" :key="index">
+              <span>{{ step.rule }}</span>
+              <strong>{{ step.equation }}</strong>
+            </li>
+          </ol>
+          <p v-else class="empty">Esta expressão já é um número.</p>
+        </template>
+        <p v-else class="empty">A resolução aparece aqui depois do cálculo.</p>
+      </section>
+    </div>
+
+    <section class="history" aria-labelledby="history-heading">
+      <h2 id="history-heading">Histórico</h2>
+      <p v-if="loadingHistory" class="empty" role="status">Carregando histórico…</p>
+      <div v-else-if="historyError" class="history-error">
+        <p>{{ historyError }}</p>
+        <button class="example" type="button" @click="loadHistory">Tentar novamente</button>
+      </div>
+      <ul v-else-if="history.length" class="history-list">
+        <li v-for="item in history" :key="item.id">
+          <button type="button" :aria-pressed="active?.id === item.id" @click="select(item)">
+            <span>{{ item.expression.replaceAll('*', '×').replaceAll('/', '÷') }}</span>
+            <strong>{{ item.result }}</strong>
+          </button>
+        </li>
+      </ul>
+      <p v-else class="empty">As contas que você resolver ficam salvas aqui.</p>
+    </section>
+  </main>
+</template>

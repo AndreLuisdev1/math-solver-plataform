@@ -1,0 +1,3 @@
+* text=auto eol=lf
+*.webp binary
+brand/licenses/* whitespace=-blank-at-eol

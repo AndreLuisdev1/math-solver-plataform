@@ -1,6 +1,6 @@
 <script setup>
 import { onMounted, ref } from 'vue'
-import { toExpression } from './notation.js'
+import { savedLatex, toExpression } from './notation.js'
 
 const theme = ref(document.documentElement.dataset.theme || 'system')
 const themes = [
@@ -45,6 +45,7 @@ const error = ref('')
 const historyError = ref('')
 const loadingHistory = ref(true)
 const busy = ref(false)
+let restored
 const example = String.raw`(3+5)\times 2`
 const symbols = [
   ['+', '+', 'Somar'], ['−', '-', 'Subtrair'], ['×', '\\times', 'Multiplicar'], ['÷', '\\div', 'Dividir'],
@@ -81,12 +82,22 @@ function select(item) {
   showPanel(1)
 }
 
+function reuse(item) {
+  active.value = item
+  error.value = ''
+  editor.value.value = savedLatex(item)
+  restored = { expression: item.expression, latex: editor.value.value }
+  showPanel(0)
+  editor.value.focus()
+}
+
 async function solve() {
   if (busy.value) return
   error.value = ''
+  const latex = editor.value.value
   let expression
   try {
-    expression = toExpression(editor.value.value)
+    expression = restored?.latex === latex ? restored.expression : toExpression(latex)
   } catch (exception) {
     error.value = exception.message
     return
@@ -100,7 +111,7 @@ async function solve() {
     const response = await fetch('/api/calculations', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ expression }),
+      body: JSON.stringify({ expression, latex }),
     })
     if (response.status === 422) {
       const { detail } = await response.json()
@@ -219,10 +230,12 @@ onMounted(loadHistory)
       </div>
       <ul v-else-if="history.length" class="history-list">
         <li v-for="item in history" :key="item.id">
-          <button type="button" :aria-pressed="active?.id === item.id" @click="select(item)">
+          <button class="history-entry" type="button" :aria-pressed="active?.id === item.id" @click="select(item)">
             <span>{{ item.expression.replaceAll('*', '×').replaceAll('/', '÷') }}</span>
             <strong>{{ item.result }}</strong>
           </button>
+          <button class="example history-reuse" type="button" :disabled="busy"
+            :aria-label="'Usar no editor: ' + item.expression" @click="reuse(item)">Usar no editor</button>
         </li>
       </ul>
       <p v-else class="empty">As contas que você resolver ficam salvas aqui.</p>

@@ -4,6 +4,8 @@ No editor, use números inteiros, decimais com vírgula ou ponto, sinais, parên
 
 A API aceita multiplicação por *, × ou ·, divisão por / ou ÷ e subtração por hífen ou −. Potências usam ^. Use um operador explícito entre os valores. Espaços e tabulações separam tokens. O motor aplica potências da direita para a esquerda e calcula a potência antes do sinal unário. Multiplicação e divisão precedem soma e subtração. Operações com a mesma precedência, salvo potências, seguem da esquerda para a direita.
 
+O campo opcional latex guarda a notação original do editor, com até 1024 caracteres. O motor calcula a partir de expression. Quando uma conta antiga tem latex nulo, o editor reconstrói a notação a partir da expressão salva.
+
 | No editor | Texto para a API | Resultado | Igualdades na ordem |
 |---|---|---|---|
 | (3 + 5) × 2 | (3+5)*2 | 16 | 3 + 5 = 8 → 8 × 2 = 16 |

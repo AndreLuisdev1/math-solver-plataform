@@ -9,12 +9,13 @@ class CalculationError(ValueError):
 
 TOKEN = re.compile(r"[0-9]+(?:[.,][0-9]+)?|[()+*/^\-]|[ \t]+")
 SYMBOLS = str.maketrans({"×": "*", "·": "*", "÷": "/", "−": "-"})
+POWER_RULE = "Elevar à potência"
 OPERATORS = {
-    "+": (10, operator.add, "+", "Somar"),
-    "-": (10, operator.sub, "−", "Subtrair"),
-    "*": (20, operator.mul, "×", "Multiplicar"),
-    "/": (20, operator.truediv, "÷", "Dividir"),
-    "^": (40, operator.pow, "^", "Elevar à potência"),
+    "+": (10, operator.add, "+", "Somar", "Some os valores após resolver as operações com prioridade."),
+    "-": (10, operator.sub, "−", "Subtrair", "Subtraia após resolver as operações com prioridade."),
+    "*": (20, operator.mul, "×", "Multiplicar", "Multiplique antes de somar ou subtrair no mesmo grupo."),
+    "/": (20, operator.truediv, "÷", "Dividir", "Divida antes de somar ou subtrair no mesmo grupo."),
+    "^": (40, operator.pow, "^", POWER_RULE, "Calcule a potência antes de usar seu valor nas outras operações."),
 }
 
 
@@ -46,16 +47,24 @@ class Parser:
         self.current = next(self.tokens, "")
         return token
 
-    def expression(self, minimum=0):
+    def expression(self, minimum=0, *, grouped=False):
         token = self.take()
         if token == "(":
-            value = self.expression()
+            value = self.expression(grouped=True)
             if self.take() != ")":
                 raise CalculationError("Feche o parêntese que ficou aberto.")
         elif token in ("+", "-"):
-            value = self.expression(30)
+            first_step = len(self.steps)
+            value = self.expression(30, grouped=grouped)
             if token == "-":
-                self.steps.append({"rule": "Aplicar o sinal negativo", "equation": f"−{operand(value)} = {display(-value)}"})
+                explanation = "Troque o sinal do valor obtido."
+                if len(self.steps) > first_step and self.steps[-1]["rule"] == POWER_RULE:
+                    explanation = "Aplique o sinal negativo depois de calcular a potência."
+                self.steps.append({
+                    "rule": "Aplicar o sinal negativo",
+                    "equation": f"−{operand(value)} = {display(-value)}",
+                    "explanation": explanation,
+                })
                 value = -value
         elif token and token[0].isdigit():
             value = Fraction(token.replace(",", "."))
@@ -64,11 +73,11 @@ class Parser:
 
         while self.current in OPERATORS:
             symbol = self.current
-            precedence, operation, glyph, rule = OPERATORS[symbol]
+            precedence, operation, glyph, rule, explanation = OPERATORS[symbol]
             if precedence < minimum:
                 break
             self.take()
-            right = self.expression(precedence if symbol == "^" else precedence + 1)
+            right = self.expression(precedence if symbol == "^" else precedence + 1, grouped=grouped)
             if symbol == "^":
                 if right.denominator != 1 or abs(right) > 100:
                     raise CalculationError("Use um expoente inteiro entre −100 e 100.")
@@ -80,7 +89,13 @@ class Parser:
                 raise CalculationError("Divisão por zero não é permitida.") from None
             if max(result.numerator.bit_length(), result.denominator.bit_length()) > 384:
                 raise CalculationError("O resultado intermediário excede o limite de tamanho.")
-            self.steps.append({"rule": rule, "equation": f"{operand(value)} {glyph} {operand(right)} = {display(result)}"})
+            if grouped and symbol in ("+", "-"):
+                explanation = "Resolva primeiro o que está entre parênteses."
+            self.steps.append({
+                "rule": rule,
+                "equation": f"{operand(value)} {glyph} {operand(right)} = {display(result)}",
+                "explanation": explanation,
+            })
             value = result
         return value
 

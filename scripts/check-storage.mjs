@@ -14,6 +14,12 @@ const readHistory = async () => {
   return response.json()
 }
 
+const legacyId = Number(execFileSync('docker', [
+  'compose', 'exec', '-T', 'db', 'psql', '-U', 'calculator', '-d', 'calculator', '-Atq',
+  '-c', "INSERT INTO calculations (expression, result, steps) VALUES ('2+3', '5', '[{\"rule\":\"Somar\",\"equation\":\"2 + 3 = 5\"}]') RETURNING id",
+], { encoding: 'utf8' }).trim())
+assert.ok(Number.isSafeInteger(legacyId) && legacyId > 0)
+
 const expression = '((1+2)/(4))'
 const response = await send(expression)
 assert.equal(response.status, 201)
@@ -21,12 +27,13 @@ const saved = await response.json()
 assert.equal(saved.expression, expression)
 assert.equal(saved.result, '0,75')
 assert.deepEqual(saved.steps, [
-  { rule: 'Somar', equation: '1 + 2 = 3' },
-  { rule: 'Dividir', equation: '3 ÷ 4 = 0,75' },
+  { rule: 'Somar', equation: '1 + 2 = 3', explanation: 'Resolva primeiro o que está entre parênteses.' },
+  { rule: 'Dividir', equation: '3 ÷ 4 = 0,75', explanation: 'Divida antes de somar ou subtrair no mesmo grupo.' },
 ])
 
 const history = await readHistory()
 assert.deepEqual(history[0], saved)
+assert.deepEqual(history.find(item => item.id === legacyId)?.steps, [{ rule: 'Somar', equation: '2 + 3 = 5' }])
 for (const [invalid, detail] of [
   ['1/0', 'Divisão por zero não é permitida.'],
   ['1+', 'Era esperado um número ou uma expressão entre parênteses.'],

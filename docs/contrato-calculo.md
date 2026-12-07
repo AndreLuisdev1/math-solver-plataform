@@ -12,7 +12,7 @@ A API aceita multiplicação por *, × ou ·, divisão por / ou ÷ e subtração
 | 1 ÷ 3 + 1 ÷ 3 | 1/3+1/3 | 2/3 | 1 ÷ 3 = 1/3 → 1 ÷ 3 = 1/3 → (1/3) + (1/3) = 2/3 |
 | −2² | -2^(2) | -4 | 2 ^ 2 = 4 → −4 = -4 |
 
-O resultado é exato. Inteiros aparecem sem casas decimais. Um decimal que termina em até 18 casas usa vírgula. Os demais resultados aparecem em forma de fração. Cada passo contém rule e equation. Uma entrada composta só por um número tem uma lista de passos vazia.
+O resultado é exato. Inteiros aparecem sem casas decimais. Um decimal que termina em até 18 casas usa vírgula. Os demais resultados aparecem em forma de fração. Cada passo contém rule e equation. Novos cálculos também incluem explanation, uma justificativa em português gerada pela regra matemática. Registros anteriores podem trazer apenas rule e equation. Uma entrada composta só por um número tem uma lista de passos vazia.
 
 Uma conta aceita retorna HTTP 201 com id, expression, result, steps e created_at. O GET em /api/calculations retorna as 30 contas mais recentes. Erros matemáticos retornam HTTP 422 com uma mensagem no campo detail. Falhas de validação do JSON, como exceder o limite do campo, usam a lista de detalhes do FastAPI. Entradas rejeitadas ficam fora do histórico.
 

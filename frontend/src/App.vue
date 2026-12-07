@@ -201,6 +201,7 @@ onMounted(loadHistory)
             <li v-for="(step, index) in active.steps" :key="index">
               <span>{{ step.rule }}</span>
               <strong>{{ step.equation }}</strong>
+              <p v-if="step.explanation">{{ step.explanation }}</p>
             </li>
           </ol>
           <p v-else class="empty">Esta expressão já é um número.</p>

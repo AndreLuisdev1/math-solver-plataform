@@ -53,6 +53,7 @@ class CalculationInput(BaseModel):
 class Step(BaseModel):
     rule: str
     equation: str
+    explanation: str | None = None
 
 
 class Calculation(BaseModel):
@@ -68,7 +69,7 @@ def health():
     return {"status": "ok"}
 
 
-@app.post("/api/calculations", status_code=201, response_model=Calculation)
+@app.post("/api/calculations", status_code=201, response_model=Calculation, response_model_exclude_unset=True)
 def create_calculation(request: CalculationInput):
     try:
         item = calculate(request.expression)
@@ -81,7 +82,7 @@ def create_calculation(request: CalculationInput):
         ).fetchone()
 
 
-@app.get("/api/calculations", response_model=list[Calculation])
+@app.get("/api/calculations", response_model=list[Calculation], response_model_exclude_unset=True)
 def list_calculations():
     with connect() as db:
         return db.execute("SELECT * FROM calculations ORDER BY id DESC LIMIT 30").fetchall()

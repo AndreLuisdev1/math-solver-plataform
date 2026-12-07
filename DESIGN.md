@@ -53,6 +53,8 @@ Na resolução, cada item da lista ordenada exibe o nome da operação, a iguald
 
 No histórico, a expressão e o resultado formam o botão que abre a resolução. A ação secundária **Usar no editor** fica ao lado e pode passar para outra linha no celular. Ela leva o foco ao campo de expressão.
 
+Ao consultar uma conta do histórico, o foco vai para o título da resolução. O resultado novo é anunciado em uma região de status. Erros de entrada voltam o foco ao campo e associam a explicação ao editor. Se a API falhar, o foco e a expressão permitem repetir o envio. Ao recuperar o histórico após uma falha, o foco vai para o título da lista.
+
 | Componente | Regra |
 | --- | --- |
 | Botão | Uma ação primária por grupo. Use verbo direto, altura mínima de 44 px e estados de hover, pressionado, indisponível e foco. Use um botão para ações. |

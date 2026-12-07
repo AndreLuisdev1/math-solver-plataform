@@ -6,4 +6,5 @@ import './style.css'
 
 MathfieldElement.fontsDirectory = '/fonts'
 MathfieldElement.soundsDirectory = null
+MathfieldElement.locale = 'pt-BR'
 createApp(App).mount('#app')

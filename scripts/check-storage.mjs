@@ -14,13 +14,30 @@ const readHistory = async () => {
   return response.json()
 }
 
-const response = await send('(7+2)*3')
+const expression = '((1+2)/(4))'
+const response = await send(expression)
 assert.equal(response.status, 201)
 const saved = await response.json()
-assert.equal(saved.result, '27')
-assert.deepEqual(saved.steps.map(step => step.equation), ['7 + 2 = 9', '9 × 3 = 27'])
-assert.equal((await send('1/0')).status, 422)
-assert.ok(!(await readHistory()).some(item => item.id > saved.id && item.expression === '1/0'))
+assert.equal(saved.expression, expression)
+assert.equal(saved.result, '0,75')
+assert.deepEqual(saved.steps, [
+  { rule: 'Somar', equation: '1 + 2 = 3' },
+  { rule: 'Dividir', equation: '3 ÷ 4 = 0,75' },
+])
+
+const history = await readHistory()
+assert.deepEqual(history[0], saved)
+for (const [invalid, detail] of [
+  ['1/0', 'Divisão por zero não é permitida.'],
+  ['1+', 'Era esperado um número ou uma expressão entre parênteses.'],
+  ['1'.repeat(161), 'string_too_long'],
+]) {
+  const rejected = await send(invalid)
+  assert.equal(rejected.status, 422, invalid)
+  const body = await rejected.json()
+  assert.equal(Array.isArray(body.detail) ? body.detail[0].type : body.detail, detail)
+}
+assert.deepEqual(await readHistory(), history)
 
 execFileSync('docker', ['compose', 'down'], { stdio: 'inherit' })
 execFileSync('docker', ['compose', 'up', '--no-build', '-d', '--wait'], { stdio: 'inherit' })

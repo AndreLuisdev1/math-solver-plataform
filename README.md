@@ -16,6 +16,8 @@ Abra http://localhost:8085. A porta pode ser alterada por `APP_PORT` em um arqui
 
 Experimente `(3 + 5) × 2`. O resultado é `16`, com uma etapa para a soma e outra para a multiplicação. A primeira versão suporta as quatro operações, parênteses, frações, números negativos, decimais e potências com expoentes inteiros de −100 a 100. Resultados são exatos. A saída usa decimal quando ele termina em até 18 casas e fração nos outros casos. Expressões têm até 160 caracteres e a interface mostra as 30 contas mais recentes.
 
+Veja a [notação aceita e o contrato de cálculo](docs/contrato-calculo.md) para exemplos de entradas, passos, erros e limites.
+
 ## Testar
 
 ```sh

@@ -32,15 +32,17 @@ Também já temos temas claro e escuro, tokens em JSON, testes do motor e de nav
 
 **Aceite.** Depois de recarregar a página, a pessoa recupera `(3 + 5) × 2`, troca o 2 por 3 e calcula 24. O registro original continua com 16 e a nova conta aparece separadamente. Reabrir uma fração mantém numerador e denominador agrupados. O Playwright cobre o percurso e o teste de banco confirma a persistência.
 
-## Fase 4 · Validar o uso no computador e no celular — em implementação
+## Fase 4 · Validar o uso no computador e no celular — entregue com validação pendente
 
-[Relatório de validação da fase 4](docs/validacao-fase-4.md)
+O PR #5 entregou os ajustes de foco, teclado, toque e recuperação de falhas. A leitura dos anúncios de erro, resultado e histórico no NVDA ainda precisa ser confirmada. [PR #5](https://github.com/AndreLuisdev1/math-solver-plataform/pull/5) · [Relatório de validação da fase 4](docs/validacao-fase-4.md)
 
 **Entrega.** Revisar o percurso completo com teclado, toque e leitor de tela. Conferir foco, anúncio de resultado e de erro, recuperação após falha da API, contraste nos dois temas e movimento reduzido. Medir o tempo de abertura e o consumo dos contêineres na máquina que será usada na demonstração. Registrar as condições e corrigir os problemas observados.
 
 **Aceite.** É possível escrever, corrigir, calcular e reabrir uma conta só pelo teclado. A 320 px, a página mantém margens de 16 px e apenas a bancada desliza horizontalmente. Resultados longos e erros permanecem legíveis nos dois temas. A revisão registra as verificações manuais de acessibilidade, os fluxos cobertos no Playwright e as medições reais de desempenho.
 
-## Fase 5 · Fechar a v1 para o portfólio
+## Fase 5 · Fechar a v1 para o portfólio — entrega validada
+
+O README reúne a demonstração, as capturas finais e o ensaio com o pacote gerado na `main`. [Demonstração e execução](README.md)
 
 **Entrega.** Preparar uma demonstração curta que vá da expressão à explicação e à reutilização. Atualizar o README com capturas reais, decisões de arquitetura, limitações e instruções para executar pelo código ou pelo pacote Docker. O diferencial desta peça no portfólio é poder conferir a mesma conta na interface, nas regras do motor e nos dados persistidos.
 

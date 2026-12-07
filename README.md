@@ -2,6 +2,8 @@
 
 Calculadora local em português com edição visual de fórmulas, cálculo passo a passo e histórico. O editor MathLive roda no Vue. O FastAPI resolve as expressões e o PostgreSQL guarda os passos em JSONB. Toda a execução acontece na máquina.
 
+Consulte o [escopo e as fases de desenvolvimento](PLANEJAMENTO.md) para ver o que já foi entregue, a próxima tarefa e os critérios para concluir a v1.
+
 ## Rodar
 
 Com o Docker Desktop em execução, use na raiz do projeto:

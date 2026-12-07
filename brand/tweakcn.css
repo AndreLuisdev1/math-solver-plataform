@@ -1,0 +1,44 @@
+/* Prévia para tweakcn. Fonte: frontend/src/tokens.json. */
+:root {
+  --background: #F3F4F6;
+  --foreground: #171D2D;
+  --card: #FFFFFF;
+  --card-foreground: #171D2D;
+  --popover: #FFFFFF;
+  --popover-foreground: #171D2D;
+  --primary: #244DAD;
+  --primary-foreground: #FFFFFF;
+  --secondary: #FFFFFF;
+  --secondary-foreground: #171D2D;
+  --muted: #F8FAFC;
+  --muted-foreground: #495469;
+  --accent: #E5EDFF;
+  --accent-foreground: #173978;
+  --destructive: #831F38;
+  --border: #CBD2DE;
+  --input: #6A768A;
+  --ring: #244DAD;
+  --radius: .625rem;
+}
+
+.dark {
+  --background: #121622;
+  --foreground: #F0F3FA;
+  --card: #1A2030;
+  --card-foreground: #F0F3FA;
+  --popover: #1A2030;
+  --popover-foreground: #F0F3FA;
+  --primary: #AFC5FF;
+  --primary-foreground: #172747;
+  --secondary: #1A2030;
+  --secondary-foreground: #F0F3FA;
+  --muted: #121925;
+  --muted-foreground: #B1BED3;
+  --accent: #263A62;
+  --accent-foreground: #DCE7FF;
+  --destructive: #FFC2CB;
+  --border: #3C485D;
+  --input: #8494AC;
+  --ring: #C4D4FF;
+  --radius: .625rem;
+}

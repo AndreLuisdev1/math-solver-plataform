@@ -19,12 +19,35 @@ test('resolve, explains and restores a calculation from history', async ({ page 
   await expect(page.getByTestId('result')).toHaveText('16')
   await expect(page.getByText('3 + 5 = 8', { exact: true })).toBeVisible()
   await expect(page.getByText('8 × 2 = 16', { exact: true })).toBeVisible()
+  const steps = page.locator('#resolution-panel ol li')
+  await expect(steps.first()).toContainText('Resolva primeiro o que está entre parênteses.')
   const saved = page.getByRole('region', { name: 'Histórico' })
     .getByRole('button', { name: /\(3\+5\)×2\s*16/ }).first()
   await expect(saved).toBeVisible()
   await page.reload()
   await saved.click()
   await expect(page.getByTestId('result')).toHaveText('16')
+  await expect(steps.first()).toContainText('Resolva primeiro o que está entre parênteses.')
+
+  await enter(page, '3+5\\times 2')
+  await expect(page.getByTestId('result')).toHaveText('13')
+  await expect(steps.first()).toContainText('5 × 2 = 10')
+  await expect(steps.first()).toContainText('Multiplique antes de somar ou subtrair no mesmo grupo.')
+})
+
+test('opens a saved calculation with steps from before explanations', async ({ page }) => {
+  await page.route('**/api/calculations', route => route.fulfill({ json: [{
+    id: 1,
+    expression: '2+3',
+    result: '5',
+    steps: [{ rule: 'Somar', equation: '2 + 3 = 5' }],
+    created_at: '2026-12-07T00:00:00Z',
+  }] }))
+  await page.goto('/')
+  await page.getByRole('region', { name: 'Histórico' }).getByRole('button', { name: /2\+3\s*5/ }).click()
+  await expect(page.getByTestId('result')).toHaveText('5')
+  await expect(page.getByText('2 + 3 = 5', { exact: true })).toBeVisible()
+  await expect(page.locator('#resolution-panel ol li p')).toHaveCount(0)
 })
 
 test('preserves fraction grouping and reports division by zero on mobile', async ({ page }) => {

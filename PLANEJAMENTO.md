@@ -8,13 +8,15 @@ O [PR #1](https://github.com/AndreLuisdev1/math-solver-plataform/pull/1) entrego
 
 Também já temos temas claro e escuro, tokens em JSON, testes do motor e de navegador, verificação de persistência após recriar os serviços e um workflow que empacota as imagens Docker na `main`. As próximas fases partem dessa base.
 
-## Fase 1 · Tornar o cálculo verificável — próxima
+## Fase 1 · Tornar o cálculo verificável — concluída
+
+[PR #2](https://github.com/AndreLuisdev1/math-solver-plataform/pull/2)
 
 **Entrega.** Registrar a notação aceita pelo editor e pela API em uma tabela curta de entradas, resultados exatos, passos esperados e erros. Aproveitar os testes existentes de precedência, frações e sinais. Cobrir as lacunas na passagem do editor para o motor e na resposta da API, inclusive entradas incompletas e limites de tamanho. Manter as regras atuais de precisão e os limites publicados no [README](README.md).
 
 **Aceite.** Pelo editor, uma fração com soma no numerador preserva o agrupamento. Pela API, uma conta válida devolve expressão, resultado e passos com HTTP 201. Uma divisão por zero devolve HTTP 422 e não cria registro. Os casos compartilhados entre editor, API e motor concordam no resultado. O roteiro de testes indica onde verificar cada caso.
 
-## Fase 2 · Explicar a ordem das operações
+## Fase 2 · Explicar a ordem das operações — em implementação
 
 **Entrega.** Acrescentar aos passos uma justificativa curta, em português, derivada da regra aplicada. Priorizar os casos em que a ordem muda a resposta, como parênteses, sinais e potências. Mostrar a justificativa junto da igualdade e manter legíveis as resoluções já salvas no formato anterior.
 
@@ -44,8 +46,8 @@ A v1 fica restrita à aritmética exata, ao histórico local e ao uso individual
 
 ## Como executar o roteiro
 
-- Comece pela fase 1. O primeiro PR de implementação deve documentar os exemplos e cobrir as lacunas de contrato entre editor, API e motor. Só altere o comportamento quando um caso demonstrar a necessidade.
+- Priorize a fase em andamento e use os critérios de aceite para delimitar o PR.
 - Divida cada fase em tarefas com um resultado observável. Use Superpowers para definir e verificar cada tarefa, Ponytail para delimitar a mudança e Graphify local em modo somente código para localizar os módulos envolvidos.
 - Para alterações visuais, siga Cue Design, tweakcn e Better Interface conforme o [guia de design](DESIGN.md). Edite os tokens em `frontend/src/tokens.json`, gere os artefatos e valide ambos os temas. Preserve o Playwright no projeto e no CI.
 - Abra uma branch por tarefa (`feat/`, `fix/` ou `docs/`). Use Conventional Commits em português no imperativo. No PR, informe fase, resumo, mudanças, como testar e capturas quando houver alteração visual. Siga as regras de proteção da `main` do guia de design.
-- Após o merge que satisfizer o aceite de uma fase, atualize o estado neste arquivo e vincule o PR que comprova a entrega. Até lá, as fases 1 a 5 são trabalho planejado.
+- Após o merge que satisfizer o aceite de uma fase, atualize o estado neste arquivo e vincule o PR que comprova a entrega.

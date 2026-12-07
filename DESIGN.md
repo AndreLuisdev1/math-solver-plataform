@@ -49,6 +49,8 @@ O espaçamento segue incrementos de 4 px. Use 8 px dentro de grupos compactos, 1
 
 ## Componentes
 
+Na resolução, cada item da lista ordenada exibe o nome da operação, a igualdade em destaque e a justificativa em texto secundário. A justificativa ocupa uma linha própria e pode quebrar conforme a largura do painel. Contas anteriores exibem o texto disponível em cada passo.
+
 | Componente | Regra |
 | --- | --- |
 | Botão | Uma ação primária por grupo. Use verbo direto, altura mínima de 44 px e estados de hover, pressionado, indisponível e foco. Use um botão para ações. |

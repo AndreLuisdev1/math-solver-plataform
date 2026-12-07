@@ -8,6 +8,18 @@ class EngineTest(unittest.TestCase):
         result = calculate("(3 + 5) × 2")
         self.assertEqual(result["result"], "16")
         self.assertEqual([step["equation"] for step in result["steps"]], ["3 + 5 = 8", "8 × 2 = 16"])
+        self.assertIn("primeiro o que está entre parênteses", result["steps"][0]["explanation"])
+
+        result = calculate("3 + 5 × 2")
+        self.assertEqual(result["result"], "13")
+        self.assertEqual([step["equation"] for step in result["steps"]], ["5 × 2 = 10", "3 + 10 = 13"])
+        self.assertIn("antes de somar", result["steps"][0]["explanation"])
+
+    def test_power_and_negation_explanations(self):
+        steps = calculate("-2^2")["steps"]
+        self.assertEqual([step["equation"] for step in steps], ["2 ^ 2 = 4", "−4 = -4"])
+        self.assertIn("Calcule a potência antes", steps[0]["explanation"])
+        self.assertIn("depois de calcular a potência", steps[1]["explanation"])
 
     def test_exact_decimal_and_fraction(self):
         self.assertEqual(calculate("0,1 + 0,2")["result"], "0,3")
@@ -17,8 +29,8 @@ class EngineTest(unittest.TestCase):
         result = calculate("((1+2)/(4))")
         self.assertEqual(result["result"], "0,75")
         self.assertEqual(result["steps"], [
-            {"rule": "Somar", "equation": "1 + 2 = 3"},
-            {"rule": "Dividir", "equation": "3 ÷ 4 = 0,75"},
+            {"rule": "Somar", "equation": "1 + 2 = 3", "explanation": "Resolva primeiro o que está entre parênteses."},
+            {"rule": "Dividir", "equation": "3 ÷ 4 = 0,75", "explanation": "Divida antes de somar ou subtrair no mesmo grupo."},
         ])
 
     def test_expression_length(self):

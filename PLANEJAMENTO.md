@@ -1,29 +1,51 @@
-# Math Solver Platform
+# Escopo e fases da Math Solver Platform
 
-Calculadora local para portfólio com editor visual de expressões, cálculo no backend e explicação passo a passo gerada por regras matemáticas. Sem IA no produto, sem custos por chamada e sem deploy.
+O objetivo da v1 é permitir que uma pessoa escreva uma conta como faria no papel, entenda a ordem das operações e retome uma conta anterior. O percurso que vamos demonstrar no portfólio é **escrever → calcular → entender → retomar**. O backend responde pelo resultado e pelos passos. A aplicação roda no computador da pessoa, via Docker Compose, sem IA, serviços pagos ou deploy.
 
-## Escopo inicial
+## Fase 0 · Primeira versão integrada — concluída
 
-- Vue para entrada de expressões e apresentação de resultado, passos e histórico.
-- FastAPI para validar e interpretar expressões com quatro operações, parênteses e potências.
-- PostgreSQL para histórico e passos estruturados, utilizando JSONB onde adequado.
-- Docker Compose para executar os serviços localmente.
-- Playwright para testar o fluxo completo no navegador.
-- Mensagens claras para entradas inválidas e divisão por zero.
+O [PR #1](https://github.com/AndreLuisdev1/math-solver-plataform/pull/1) entregou o editor Vue com MathLive, a API FastAPI e o histórico no PostgreSQL. O motor já resolve as quatro operações, parênteses, frações, decimais, sinais e potências inteiras. Cada operação gera uma regra e uma igualdade. O banco guarda os passos em JSONB, e a interface mostra as 30 contas mais recentes. Selecionar uma conta recupera a resolução salva.
 
-## Decisões a implementar
+Também já temos temas claro e escuro, tokens em JSON, testes do motor e de navegador, verificação de persistência após recriar os serviços e um workflow que empacota as imagens Docker na `main`. As próximas fases partem dessa base.
 
-O backend será a autoridade do cálculo e dos passos. Expressões não devem ser executadas como código Python. Regras de precisão, limites e sintaxe serão definidas junto aos testes. O histórico deve sobreviver à reinicialização dos containers. O projeto deve funcionar com recursos modestos.
+## Fase 1 · Tornar o cálculo verificável — próxima
 
-## Ferramentas de trabalho
+**Entrega.** Registrar a notação aceita pelo editor e pela API em uma tabela curta de entradas, resultados exatos, passos esperados e erros. Aproveitar os testes existentes de precedência, frações e sinais. Cobrir as lacunas na passagem do editor para o motor e na resposta da API, inclusive entradas incompletas e limites de tamanho. Manter as regras atuais de precisão e os limites publicados no [README](README.md).
 
-Usar Superpowers para planejamento e revisão, Ponytail para manter o escopo enxuto, Cue Design, tweakcn e Better Interface para o trabalho visual em Vue e Graphify local para navegar pelo código quando houver material. Playwright verificará os fluxos principais. A seleção de ferramentas e instalação dependem da disponibilidade na sessão do Codex.
+**Aceite.** Pelo editor, uma fração com soma no numerador preserva o agrupamento. Pela API, uma conta válida devolve expressão, resultado e passos com HTTP 201. Uma divisão por zero devolve HTTP 422 e não cria registro. Os casos compartilhados entre editor, API e motor concordam no resultado. O roteiro de testes indica onde verificar cada caso.
 
-## Ordem de implementação
+## Fase 2 · Explicar a ordem das operações
 
-1. Definir e testar a gramática, precisão e representação dos passos.
-2. Implementar API, cálculo seguro e persistência.
-3. Criar editor Vue e interface acessível e responsiva.
-4. Integrar serviços pelo Docker Compose.
-5. Executar testes do cálculo, API e fluxos de navegador.
-6. Documentar instalação, limitações e demonstração.
+**Entrega.** Acrescentar aos passos uma justificativa curta, em português, derivada da regra aplicada. Priorizar os casos em que a ordem muda a resposta, como parênteses, sinais e potências. Mostrar a justificativa junto da igualdade e manter legíveis as resoluções já salvas no formato anterior.
+
+**Aceite.** Em `(3 + 5) × 2`, a resolução explica por que a soma vem primeiro e mostra como o 8 leva a 16. Em `3 + 5 × 2`, ela explica por que a multiplicação vem primeiro e chega a 13. Os testes verificam o motivo e a ordem dos passos. Uma conta anterior à mudança continua abrindo pelo histórico.
+
+## Fase 3 · Retomar e editar uma conta
+
+**Entrega.** Acrescentar ao histórico a ação **Usar no editor**, preservando a consulta à resolução salva. Recuperar a notação necessária para editar frações, potências e agrupamentos. Definir como reconstruir a expressão dos registros existentes antes de mudar a persistência.
+
+**Aceite.** Depois de recarregar a página, a pessoa recupera `(3 + 5) × 2`, troca o 2 por 3 e calcula 24. O registro original continua com 16 e a nova conta aparece separadamente. Reabrir uma fração mantém numerador e denominador agrupados. O Playwright cobre o percurso e o teste de banco confirma a persistência.
+
+## Fase 4 · Validar o uso no computador e no celular
+
+**Entrega.** Revisar o percurso completo com teclado, toque e leitor de tela. Conferir foco, anúncio de resultado e de erro, recuperação após falha da API, contraste nos dois temas e movimento reduzido. Medir o tempo de abertura e o consumo dos contêineres na máquina que será usada na demonstração. Registrar as condições e corrigir os problemas observados.
+
+**Aceite.** É possível escrever, corrigir, calcular e reabrir uma conta só pelo teclado. A 320 px, a página mantém margens de 16 px e apenas a bancada desliza horizontalmente. Resultados longos e erros permanecem legíveis nos dois temas. A revisão registra as verificações manuais de acessibilidade, os fluxos cobertos no Playwright e as medições reais de desempenho.
+
+## Fase 5 · Fechar a v1 para o portfólio
+
+**Entrega.** Preparar uma demonstração curta que vá da expressão à explicação e à reutilização. Atualizar o README com capturas reais, decisões de arquitetura, limitações e instruções para executar pelo código ou pelo pacote Docker. O diferencial desta peça no portfólio é poder conferir a mesma conta na interface, nas regras do motor e nos dados persistidos.
+
+**Aceite.** Em um ambiente local limpo, com Docker e o pacote já baixado, seguir apenas o README permite abrir a aplicação sem internet, concluir a demonstração e recuperar a conta após recriar os serviços. Os checks `verificar` e `banco` passam e o pacote gerado por `entregar` na `main` é o usado nesse ensaio. Esse é o ponto de encerramento da v1.
+
+## Limites desta versão
+
+A v1 fica restrita à aritmética exata, ao histórico local e ao uso individual. Equações com incógnitas, gráficos, trigonometria, sincronização e contas de usuário ficam para uma decisão posterior. A proposta de páginas Início, Sobre e Contato continua condicionada à aprovação prevista no [DESIGN.md](DESIGN.md). Essas páginas não bloqueiam a entrega da calculadora.
+
+## Como executar o roteiro
+
+- Comece pela fase 1. O primeiro PR de implementação deve documentar os exemplos e cobrir as lacunas de contrato entre editor, API e motor. Só altere o comportamento quando um caso demonstrar a necessidade.
+- Divida cada fase em tarefas com um resultado observável. Use Superpowers para definir e verificar cada tarefa, Ponytail para delimitar a mudança e Graphify local em modo somente código para localizar os módulos envolvidos.
+- Para alterações visuais, siga Cue Design, tweakcn e Better Interface conforme o [guia de design](DESIGN.md). Edite os tokens em `frontend/src/tokens.json`, gere os artefatos e valide ambos os temas. Preserve o Playwright no projeto e no CI.
+- Abra uma branch por tarefa (`feat/`, `fix/` ou `docs/`). Use Conventional Commits em português no imperativo. No PR, informe fase, resumo, mudanças, como testar e capturas quando houver alteração visual. Siga as regras de proteção da `main` do guia de design.
+- Após o merge que satisfizer o aceite de uma fase, atualize o estado neste arquivo e vincule o PR que comprova a entrega. Até lá, as fases 1 a 5 são trabalho planejado.

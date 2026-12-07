@@ -30,11 +30,28 @@ test('resolve, explains and restores a calculation from history', async ({ page 
 test('preserves fraction grouping and reports division by zero on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 780 })
   await page.goto('/')
+  const calculation = page.waitForResponse(response =>
+    response.url().endsWith('/api/calculations') && response.request().method() === 'POST')
+  await enter(page, '\\frac{1+2}{4}')
+  const response = await calculation
+  expect(response.request().postDataJSON()).toEqual({ expression: '((1+2)/(4))' })
+  expect(response.status()).toBe(201)
+  await expect(page.getByTestId('result')).toHaveText('0,75')
+  await expect(page.getByText('1 + 2 = 3', { exact: true })).toBeVisible()
+  await expect(page.getByText('3 ÷ 4 = 0,75', { exact: true })).toBeVisible()
   await enter(page, '1\\div\\frac{2}{3}')
   await expect(page.getByTestId('result')).toHaveText('1,5')
   await enter(page, '\\frac{1}{0}')
   await expect(page.getByRole('alert')).toContainText('Divisão por zero')
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
+})
+
+test('shows what to correct in incomplete and oversized expressions', async ({ page }) => {
+  await page.goto('/')
+  await enter(page, '1+')
+  await expect(page.getByRole('alert')).toContainText('Era esperado um número')
+  await enter(page, '10' + '+1'.repeat(79) + '0')
+  await expect(page.getByRole('alert')).toContainText('até 160 caracteres')
 })
 
 test('follows the system and persists the chosen theme without horizontal overflow', async ({ page }) => {

@@ -2,6 +2,8 @@
 
 Calculadora local em português com edição visual de fórmulas, cálculo passo a passo e histórico. O editor MathLive roda no Vue. O FastAPI resolve as expressões e o PostgreSQL guarda os passos em JSONB. Toda a execução acontece na máquina.
 
+Consulte o [escopo e as fases de desenvolvimento](PLANEJAMENTO.md) para ver o que já foi entregue, a próxima tarefa e os critérios para concluir a v1.
+
 ## Rodar
 
 Com o Docker Desktop em execução, use na raiz do projeto:
@@ -13,6 +15,8 @@ docker compose up --build -d --wait
 Abra http://localhost:8085. A porta pode ser alterada por `APP_PORT` em um arquivo `.env`. Para encerrar, use `docker compose down`. O volume do banco mantém as contas entre reinicializações.
 
 Experimente `(3 + 5) × 2`. O resultado é `16`, com uma etapa para a soma e outra para a multiplicação. A primeira versão suporta as quatro operações, parênteses, frações, números negativos, decimais e potências com expoentes inteiros de −100 a 100. Resultados são exatos. A saída usa decimal quando ele termina em até 18 casas e fração nos outros casos. Expressões têm até 160 caracteres e a interface mostra as 30 contas mais recentes.
+
+Veja a [notação aceita e o contrato de cálculo](docs/contrato-calculo.md) para exemplos de entradas, passos, erros e limites.
 
 ## Testar
 

@@ -40,10 +40,15 @@ function reflectPanel() {
 
 const editor = ref(null)
 const active = ref(null)
+const resolutionHeading = ref(null)
+const resultAnnouncement = ref('')
 const history = ref([])
 const error = ref('')
+const fieldInvalid = ref(false)
 const historyError = ref('')
 const loadingHistory = ref(true)
+const historyHeading = ref(null)
+const historyRetry = ref(null)
 const busy = ref(false)
 let restored
 const example = String.raw`(3+5)\times 2`
@@ -58,17 +63,20 @@ function insert(latex) {
 
 function useExample() {
   editor.value.value = example
-  editor.value.focus()
-  error.value = ''
+  clearError()
+  focusEditor()
 }
 
 async function loadHistory() {
   loadingHistory.value = true
-  historyError.value = ''
   try {
     const response = await fetch('/api/calculations')
     if (!response.ok) throw new Error()
     history.value = await response.json()
+    if (historyRetry.value && document.activeElement === historyRetry.value) {
+      historyHeading.value.focus()
+    }
+    historyError.value = ''
   } catch {
     historyError.value = 'Não foi possível carregar o histórico.'
   } finally {
@@ -78,37 +86,60 @@ async function loadHistory() {
 
 function select(item) {
   active.value = item
-  error.value = ''
+  resultAnnouncement.value = 'Resultado: ' + item.result
+  clearError()
   showPanel(1)
+}
+
+function openHistoryItem(item) {
+  select(item)
+  resolutionHeading.value.focus({ preventScroll: true })
+  resolutionHeading.value.scrollIntoView({ block: 'nearest', inline: 'nearest' })
 }
 
 function reuse(item) {
   active.value = item
-  error.value = ''
+  clearError()
   editor.value.value = savedLatex(item)
   restored = { expression: item.expression, latex: editor.value.value }
+  focusEditor()
+}
+
+function focusEditor() {
   showPanel(0)
   // Use the field's native focus delegation so consecutive actions move focus immediately.
   HTMLElement.prototype.focus.call(editor.value, { preventScroll: true })
   editor.value.scrollIntoView({ block: 'nearest', inline: 'nearest' })
 }
 
+function clearError() {
+  error.value = ''
+  fieldInvalid.value = false
+}
+
+function rejectExpression(message) {
+  error.value = message
+  fieldInvalid.value = true
+  focusEditor()
+}
+
 async function solve() {
   if (busy.value) return
-  error.value = ''
+  clearError()
   const latex = editor.value.value
   let expression
   try {
     expression = restored?.latex === latex ? restored.expression : toExpression(latex)
   } catch (exception) {
-    error.value = exception.message
+    rejectExpression(exception.message)
     return
   }
   if (!expression.trim() || expression.length > 160) {
-    error.value = 'Digite uma expressão com até 160 caracteres.'
+    rejectExpression('Digite uma expressão com até 160 caracteres.')
     return
   }
   busy.value = true
+  resultAnnouncement.value = ''
   try {
     const response = await fetch('/api/calculations', {
       method: 'POST',
@@ -117,14 +148,14 @@ async function solve() {
     })
     if (response.status === 422) {
       const { detail } = await response.json()
-      error.value = typeof detail === 'string' ? detail : 'Confira a expressão digitada.'
+      rejectExpression(typeof detail === 'string' ? detail : 'Confira a expressão digitada.')
       return
     }
     if (!response.ok) throw new Error()
     select(await response.json())
     await loadHistory()
   } catch {
-    error.value = 'Não foi possível calcular. Tente novamente.'
+    error.value = 'Não foi possível calcular. Selecione Calcular para tentar de novo.'
   } finally {
     busy.value = false
   }
@@ -182,32 +213,32 @@ onMounted(loadHistory)
         <h2 id="editor-heading">Expressão</h2>
         <math-field
           ref="editor"
-          aria-label="Expressão matemática" aria-describedby="expression-help" :aria-invalid="!!error" :aria-errormessage="error ? 'expression-error' : undefined"
+          aria-label="Expressão matemática" :aria-describedby="fieldInvalid ? 'expression-help expression-error' : 'expression-help'" :aria-invalid="fieldInvalid"
           @keydown.enter.prevent="solve"
-          @input="error = ''"
+          @input="clearError"
         ></math-field>
         <p id="expression-help" class="field-help">Use o teclado ou os símbolos abaixo</p>
 
-        <div class="symbols" aria-label="Símbolos matemáticos">
+        <div class="symbols" role="group" aria-label="Símbolos matemáticos">
           <button v-for="[label, latex, name] in symbols" :aria-label="name" :key="label" type="button" @click="insert(latex)">
             {{ label }}
           </button>
         </div>
 
-        <p v-if="error" id="expression-error" class="error" role="alert">{{ error }}</p>
+        <p id="expression-error" class="feedback" :class="{ error }" role="alert">{{ error }}</p>
         <div class="actions">
-          <button class="primary" type="submit" :disabled="busy">{{ busy ? 'Calculando…' : 'Calcular' }}</button>
+          <button class="primary" type="submit" :aria-disabled="busy">{{ busy ? 'Calculando…' : 'Calcular' }}</button>
           <button type="button" class="example" @click="useExample">Usar exemplo</button>
         </div>
       </form>
 
-      <section id="resolution-panel" class="resolution panel" aria-labelledby="resolution-heading" aria-live="polite">
-        <h2 id="resolution-heading">Resolução</h2>
+      <section id="resolution-panel" class="resolution panel" aria-labelledby="resolution-heading">
+        <h2 id="resolution-heading" ref="resolutionHeading" tabindex="-1">Resolução</h2>
         <template v-if="active">
           <Transition name="result" mode="out-in" appear>
             <div :key="active.id" class="answer">
               <span>Resultado</span>
-              <output data-testid="result">{{ active.result }}</output>
+              <output aria-live="off" data-testid="result">{{ active.result }}</output>
             </div>
           </Transition>
           <ol v-if="active.steps.length" class="steps">
@@ -222,17 +253,16 @@ onMounted(loadHistory)
         <p v-else class="empty">A resolução aparece aqui depois do cálculo.</p>
       </section>
     </div>
+    <p class="visually-hidden" role="status" aria-atomic="true">{{ resultAnnouncement }}</p>
 
     <section class="history" aria-labelledby="history-heading">
-      <h2 id="history-heading">Histórico</h2>
-      <p v-if="loadingHistory" class="empty" role="status">Carregando histórico…</p>
-      <div v-else-if="historyError" class="history-error">
-        <p>{{ historyError }}</p>
-        <button class="example" type="button" @click="loadHistory">Tentar novamente</button>
-      </div>
+      <h2 id="history-heading" ref="historyHeading" tabindex="-1">Histórico</h2>
+      <p class="feedback history-error" role="alert">{{ historyError }}</p>
+      <button v-if="historyError" ref="historyRetry" class="example" type="button" :aria-disabled="loadingHistory"
+        @click="!loadingHistory && loadHistory()">{{ loadingHistory ? 'Carregando histórico…' : 'Tentar novamente' }}</button>
       <ul v-else-if="history.length" class="history-list">
         <li v-for="item in history" :key="item.id">
-          <button class="history-entry" type="button" :aria-pressed="active?.id === item.id" @click="select(item)">
+          <button class="history-entry" type="button" :aria-pressed="active?.id === item.id" @click="openHistoryItem(item)">
             <span>{{ item.expression.replaceAll('*', '×').replaceAll('/', '÷') }}</span>
             <strong>{{ item.result }}</strong>
           </button>
@@ -240,6 +270,7 @@ onMounted(loadHistory)
             :aria-label="'Usar no editor: ' + item.expression" @click="reuse(item)">Usar no editor</button>
         </li>
       </ul>
+      <p v-else-if="loadingHistory" class="empty" role="status">Carregando histórico…</p>
       <p v-else class="empty">As contas que você resolver ficam salvas aqui.</p>
     </section>
   </main>

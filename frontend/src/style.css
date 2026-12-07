@@ -23,6 +23,15 @@ body { margin: 0; }
 button, select { font: inherit; }
 button { cursor: pointer; }
 a { color: var(--link-fg); text-underline-offset: .2em; }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 :focus-visible, math-field:focus-within {
   outline: var(--focus-width) solid var(--focus-ring);
   outline-offset: var(--focus-offset);
@@ -260,7 +269,7 @@ math-field[aria-invalid="true"] { border-color: var(--field-invalid); }
 
 .primary:hover { background: var(--button-hover); }
 .primary:active { background: var(--button-active); }
-.primary:disabled {
+.primary[aria-disabled="true"] {
   background: var(--button-disabled-bg);
   border-color: var(--button-secondary-border);
   color: var(--button-disabled-fg);
@@ -296,6 +305,7 @@ output {
   border-radius: var(--radius-control);
   padding: var(--p-space-12);
 }
+.feedback:empty { margin: 0; }
 
 .history-error { color: var(--alert-fg); }
 .history { margin-top: var(--section-gap); }

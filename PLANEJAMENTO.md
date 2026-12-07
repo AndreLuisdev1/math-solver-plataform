@@ -24,13 +24,17 @@ Também já temos temas claro e escuro, tokens em JSON, testes do motor e de nav
 
 **Aceite.** Em `(3 + 5) × 2`, a resolução explica por que a soma vem primeiro e mostra como o 8 leva a 16. Em `3 + 5 × 2`, ela explica por que a multiplicação vem primeiro e chega a 13. Os testes verificam o motivo e a ordem dos passos. Uma conta anterior à mudança continua abrindo pelo histórico.
 
-## Fase 3 · Retomar e editar uma conta — em implementação
+## Fase 3 · Retomar e editar uma conta — concluída
+
+[PR #4](https://github.com/AndreLuisdev1/math-solver-plataform/pull/4)
 
 **Entrega.** Acrescentar ao histórico a ação **Usar no editor**, preservando a consulta à resolução salva. Recuperar a notação necessária para editar frações, potências e agrupamentos. Definir como reconstruir a expressão dos registros existentes antes de mudar a persistência.
 
 **Aceite.** Depois de recarregar a página, a pessoa recupera `(3 + 5) × 2`, troca o 2 por 3 e calcula 24. O registro original continua com 16 e a nova conta aparece separadamente. Reabrir uma fração mantém numerador e denominador agrupados. O Playwright cobre o percurso e o teste de banco confirma a persistência.
 
-## Fase 4 · Validar o uso no computador e no celular
+## Fase 4 · Validar o uso no computador e no celular — em implementação
+
+[Relatório de validação da fase 4](docs/validacao-fase-4.md)
 
 **Entrega.** Revisar o percurso completo com teclado, toque e leitor de tela. Conferir foco, anúncio de resultado e de erro, recuperação após falha da API, contraste nos dois temas e movimento reduzido. Medir o tempo de abertura e o consumo dos contêineres na máquina que será usada na demonstração. Registrar as condições e corrigir os problemas observados.
 

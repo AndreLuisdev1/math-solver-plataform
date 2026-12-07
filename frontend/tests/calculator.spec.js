@@ -65,7 +65,7 @@ test('preserves fraction grouping and reports division by zero on mobile', async
   await enter(page, '1\\div\\frac{2}{3}')
   await expect(page.getByTestId('result')).toHaveText('1,5')
   await enter(page, '\\frac{1}{0}')
-  await expect(page.getByRole('alert')).toContainText('Divisão por zero')
+  await expect(page.getByRole('alert').filter({ hasText: 'Divisão por zero' })).toBeVisible()
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
 })
 
@@ -138,9 +138,9 @@ test('restores a stacked fraction and can edit a legacy power', async ({ page, r
 test('shows what to correct in incomplete and oversized expressions', async ({ page }) => {
   await page.goto('/')
   await enter(page, '1+')
-  await expect(page.getByRole('alert')).toContainText('Era esperado um número')
+  await expect(page.getByRole('alert').filter({ hasText: 'Era esperado um número' })).toBeVisible()
   await enter(page, '10' + '+1'.repeat(79) + '0')
-  await expect(page.getByRole('alert')).toContainText('até 160 caracteres')
+  await expect(page.getByRole('alert').filter({ hasText: 'até 160 caracteres' })).toBeVisible()
 })
 
 test('follows the system and persists the chosen theme without horizontal overflow', async ({ page }) => {

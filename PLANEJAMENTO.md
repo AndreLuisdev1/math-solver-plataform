@@ -16,13 +16,15 @@ Também já temos temas claro e escuro, tokens em JSON, testes do motor e de nav
 
 **Aceite.** Pelo editor, uma fração com soma no numerador preserva o agrupamento. Pela API, uma conta válida devolve expressão, resultado e passos com HTTP 201. Uma divisão por zero devolve HTTP 422 e não cria registro. Os casos compartilhados entre editor, API e motor concordam no resultado. O roteiro de testes indica onde verificar cada caso.
 
-## Fase 2 · Explicar a ordem das operações — em implementação
+## Fase 2 · Explicar a ordem das operações — concluída
+
+[PR #3](https://github.com/AndreLuisdev1/math-solver-plataform/pull/3)
 
 **Entrega.** Acrescentar aos passos uma justificativa curta, em português, derivada da regra aplicada. Priorizar os casos em que a ordem muda a resposta, como parênteses, sinais e potências. Mostrar a justificativa junto da igualdade e manter legíveis as resoluções já salvas no formato anterior.
 
 **Aceite.** Em `(3 + 5) × 2`, a resolução explica por que a soma vem primeiro e mostra como o 8 leva a 16. Em `3 + 5 × 2`, ela explica por que a multiplicação vem primeiro e chega a 13. Os testes verificam o motivo e a ordem dos passos. Uma conta anterior à mudança continua abrindo pelo histórico.
 
-## Fase 3 · Retomar e editar uma conta
+## Fase 3 · Retomar e editar uma conta — em implementação
 
 **Entrega.** Acrescentar ao histórico a ação **Usar no editor**, preservando a consulta à resolução salva. Recuperar a notação necessária para editar frações, potências e agrupamentos. Definir como reconstruir a expressão dos registros existentes antes de mudar a persistência.
 

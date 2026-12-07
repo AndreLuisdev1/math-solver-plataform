@@ -18,6 +18,8 @@ Experimente `(3 + 5) × 2`. O resultado é `16`, com uma etapa para a soma e out
 
 Veja a [notação aceita e o contrato de cálculo](docs/contrato-calculo.md) para exemplos de entradas, passos, erros e limites.
 
+No histórico, selecione uma conta para consultar a resolução ou escolha **Usar no editor** para editar a expressão. Calcular outra vez cria uma nova conta no histórico.
+
 ## Testar
 
 ```sh

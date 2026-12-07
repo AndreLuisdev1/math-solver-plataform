@@ -27,6 +27,7 @@ def init_database():
                 created_at timestamptz NOT NULL DEFAULT now()
             )
         """)
+        db.execute("ALTER TABLE calculations ADD COLUMN IF NOT EXISTS latex text")
 
 
 @asynccontextmanager
@@ -48,6 +49,7 @@ app = FastAPI(title="Math Solver Platform", lifespan=lifespan)
 
 class CalculationInput(BaseModel):
     expression: str = Field(max_length=160)
+    latex: str | None = Field(default=None, max_length=1024, pattern=r"^[^\x00]*$")
 
 
 class Step(BaseModel):
@@ -62,6 +64,7 @@ class Calculation(BaseModel):
     result: str
     steps: list[Step]
     created_at: datetime
+    latex: str | None = None
 
 
 @app.get("/api/health")
@@ -77,8 +80,8 @@ def create_calculation(request: CalculationInput):
         raise HTTPException(status_code=422, detail=str(error)) from error
     with connect() as db:
         return db.execute(
-            "INSERT INTO calculations (expression, result, steps) VALUES (%s, %s, %s) RETURNING *",
-            (item["expression"], item["result"], Jsonb(item["steps"])),
+            "INSERT INTO calculations (expression, result, steps, latex) VALUES (%s, %s, %s, %s) RETURNING *",
+            (item["expression"], item["result"], Jsonb(item["steps"]), request.latex),
         ).fetchone()
 
 

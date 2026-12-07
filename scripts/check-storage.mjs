@@ -2,10 +2,10 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 
 const endpoint = new URL('/api/calculations', process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:' + (process.env.APP_PORT || '8085'))
-const send = expression => fetch(endpoint, {
+const send = (expression, latex) => fetch(endpoint, {
   method: 'POST',
   headers: { 'Content-Type': 'application/json', Connection: 'close' },
-  body: JSON.stringify({ expression }),
+  body: JSON.stringify({ expression, latex }),
   signal: AbortSignal.timeout(10_000),
 })
 const readHistory = async () => {
@@ -21,10 +21,12 @@ const legacyId = Number(execFileSync('docker', [
 assert.ok(Number.isSafeInteger(legacyId) && legacyId > 0)
 
 const expression = '((1+2)/(4))'
-const response = await send(expression)
+const latex = '\\frac{1+2}{4}'
+const response = await send(expression, latex)
 assert.equal(response.status, 201)
 const saved = await response.json()
 assert.equal(saved.expression, expression)
+assert.equal(saved.latex, latex)
 assert.equal(saved.result, '0,75')
 assert.deepEqual(saved.steps, [
   { rule: 'Somar', equation: '1 + 2 = 3', explanation: 'Resolva primeiro o que está entre parênteses.' },
@@ -33,7 +35,9 @@ assert.deepEqual(saved.steps, [
 
 const history = await readHistory()
 assert.deepEqual(history[0], saved)
-assert.deepEqual(history.find(item => item.id === legacyId)?.steps, [{ rule: 'Somar', equation: '2 + 3 = 5' }])
+const legacy = history.find(item => item.id === legacyId)
+assert.equal(legacy.latex, null)
+assert.deepEqual(legacy.steps, [{ rule: 'Somar', equation: '2 + 3 = 5' }])
 for (const [invalid, detail] of [
   ['1/0', 'Divisão por zero não é permitida.'],
   ['1+', 'Era esperado um número ou uma expressão entre parênteses.'],

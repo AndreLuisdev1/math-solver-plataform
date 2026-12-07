@@ -1,7 +1,7 @@
 // Translate MathLive's supported LaTeX subset and preserve fraction grouping.
 export function toExpression(latex) {
   if (latex.length > 1024) throw new Error('A expressão é longa demais.')
-  const token = /\\(?:left|right|times|cdot|div|frac)\b|[0-9.,()+*/^{}-]|\s+/gy
+  const token = /\\(?:left|right|times|cdot|div|frac)(?![a-zA-Z])|[0-9.,()+*/^{}-]|\s+/gy
   const tokens = []
   while (token.lastIndex < latex.length) {
     const match = token.exec(latex)
@@ -37,4 +37,79 @@ export function toExpression(latex) {
   const expression = read()
   if (index !== tokens.length) throw new Error('Confira os agrupamentos da expressão.')
   return expression
+}
+
+// Older records only have the arithmetic text accepted by the API.
+export function toEditorLatex(expression) {
+  const tokens = expression.match(/[0-9]+(?:[.,][0-9]+)?|[()+*/^−×·÷-]/g) ?? []
+  const operators = { '*': '\\times ', '×': '\\times ', '·': '\\cdot ', '/': '\\div ', '÷': '\\div ', '−': '-' }
+  let index = 0
+
+  function group() {
+    index++
+    const content = read()
+    index++
+    return content
+  }
+
+  function exponent() {
+    const prefix = tokens[index]
+    if (prefix === '-' || prefix === '−' || prefix === '+') {
+      index++
+      return (operators[prefix] ?? prefix) + exponent()
+    }
+    const base = prefix === '(' ? group() : tokens[index++]
+    if (tokens[index] !== '^') return base
+    index++
+    const operand = prefix === '(' ? '(' + base + ')' : base
+    return operand + '^{' + exponent() + '}'
+  }
+
+  function closingParenthesis(start) {
+    let depth = 1
+    for (let end = start + 1; end < tokens.length; end++) {
+      if (tokens[end] === '(') depth++
+      if (tokens[end] === ')' && --depth === 0) return end
+    }
+    return tokens.length
+  }
+
+  function fraction() {
+    // The editor serialized a stacked fraction as ((numerator)/(denominator)).
+    if (tokens[index + 1] !== '(') return null
+    const division = closingParenthesis(index + 1) + 1
+    if (tokens[division] !== '/' || tokens[division + 1] !== '(') return null
+    if (tokens[closingParenthesis(division + 1) + 1] !== ')') return null
+    index++
+    const numerator = group()
+    index++
+    const denominator = group()
+    index++
+    return '\\frac{' + numerator + '}{' + denominator + '}'
+  }
+
+  function read() {
+    let latex = ''
+    while (index < tokens.length && tokens[index] !== ')') {
+      const token = tokens[index]
+      if (token === '(') {
+        latex += fraction() ?? ('(' + group() + ')')
+        continue
+      }
+      index++
+      latex += token === '^' ? '^{' + exponent() + '}' : (operators[token] ?? token)
+    }
+    return latex
+  }
+
+  return read()
+}
+
+export function savedLatex({ expression, latex }) {
+  try {
+    if (latex && toExpression(latex) === expression) return latex
+  } catch {
+    // Use the validated arithmetic text when the stored notation cannot be read.
+  }
+  return toEditorLatex(expression)
 }

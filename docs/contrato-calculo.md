@@ -28,6 +28,28 @@ As equações aceitam números, `x`, parênteses, as quatro operações e potên
 | x no denominador, como 1/x = 2 | HTTP 422 com a mensagem “Não dividimos por expressões com x.” |
 | sen, cos, tan ou π | HTTP 422 com a mensagem “Equações ainda não aceitam sen, cos, tan nem π.” |
 
+## Gráficos
+
+O botão **Traçar gráfico** envia o texto do editor a POST /api/plots junto da janela visível: `x_min`, `x_max`, `y_min` e `y_max`. A API é só de cálculo: não grava nada e não cria registro no histórico. O frontend desenha as curvas em SVG e pede os pontos de novo quando a pessoa arrasta, aproxima ou afasta o gráfico.
+
+A função pode vir como `y = f(x)` ou apenas `f(x)`. Uma equação com sinal de igual, como `x² − 5x + 6 = 0`, é traçada como a diferença dos lados, então as raízes do gráfico são as soluções da equação. A expressão aceita `x`, `π`, `sen`, `cos`, `tan`, as quatro operações, potências e o produto implícito (`2x`, `2(x+1)`). Os ângulos são sempre em radianos, e o seletor de graus vale só para as contas. A janela precisa ter largura e altura entre 0,000001 e 1.000.000.
+
+A resposta traz `title` (a função em texto), `segments` (as linhas, como listas de pares x e y), `points` (as raízes e o cruzamento com o eixo y, com `kind`, `x`, `y` e `label`), `description` (um texto em português que também serve ao leitor de tela) e `angle_unit`. O motor avalia 800 pontos, quebra a linha onde a função não existe ou salta de sinal por uma assíntota, como na tangente e em 1/x, e limita os valores muito acima da janela. As raízes são aproximações numéricas, mostradas com até 6 casas decimais.
+
+| No editor | Resultado |
+|---|---|
+| y = x² − 5x + 6 | Uma curva, raízes em x = 2 e x = 3 e cruzamento em y = 6 |
+| x² − 5x + 6 = 0 | O mesmo gráfico: y = x² − 5x + 6 |
+| y = tan(x) | Um trecho por ramo, sem ligar os lados de cada assíntota |
+| y = 1/x | Dois ramos, sem raízes e sem cruzamento com o eixo y |
+| y = x^0,5 | Só para x ≥ 0, onde a raiz existe |
+
+| Entrada ou limite | Comportamento esperado |
+|---|---|
+| Expressão sem x, como 2 + 3 | HTTP 422 com a mensagem “Inclua x para traçar o gráfico.” |
+| y dentro da função, como y = x + y | HTTP 422 pedindo y = ... ou uma equação só com x. |
+| Janela vazia, invertida ou acima do limite | HTTP 422 com a mensagem “Use uma janela de visualização válida.” |
+
 O campo opcional latex guarda a notação original do editor, com até 1024 caracteres. O motor calcula a partir de expression. Quando uma conta antiga tem latex nulo, o editor reconstrói a notação a partir da expressão salva.
 
 | No editor | Texto para a API | Resultado | Igualdades na ordem |
@@ -66,5 +88,6 @@ Uma conta aceita retorna HTTP 201 com id, expression, result, steps e created_at
 
 - O [teste do motor](../backend/test_engine.py) verifica precedência, precisão, sinais, potências, agrupamento, entradas inválidas e o limite de tamanho. O [teste das equações](../backend/test_equations.py) verifica os passos, as soluções exatas e aproximadas, os casos sem solução e as mensagens de erro.
 - O [teste de API e armazenamento](../scripts/check-storage.mjs) verifica o HTTP 201 e os passos da fração agrupada, os erros HTTP 422 e a ausência de novos registros após as rejeições. Em seguida, recria os serviços e confirma que a conta válida permaneceu no banco. Execute em uma instância de teste sem outros envios durante a verificação.
+- O [teste dos gráficos](../backend/test_plots.py) verifica as raízes, as quebras nas assíntotas, os domínios, a janela e o tempo de resposta. O [teste da geometria](../frontend/unit/plot.test.js) verifica a vista, o zoom, o arraste e as marcas dos eixos.
 - O [teste da notação](../frontend/unit/notation.test.js) verifica a conversão do LaTeX do editor, as mensagens de notação inválida e a reconstrução de contas antigas sem o navegador. Execute com `npm run test:unit` na pasta frontend.
 - O [Playwright](../frontend/tests/calculator.spec.js) verifica o texto que o editor envia, os passos exibidos, as mensagens de erro e o histórico pelo navegador.

@@ -1,7 +1,7 @@
 // Translate MathLive's supported LaTeX subset and preserve fraction grouping.
 export function toExpression(latex) {
   if (latex.length > 1024) throw new Error('A expressão é longa demais.')
-  const token = /\\(?:left|right|times|cdot|div|frac|sin|cos|tan|pi)(?![a-zA-Z])|[0-9.,()+*/^{}x=-]|\s+/gy
+  const token = /\\(?:left|right|times|cdot|div|frac|sin|cos|tan|pi)(?![a-zA-Z])|[0-9.,()+*/^{}xy=-]|\s+/gy
   const tokens = []
   while (token.lastIndex < latex.length) {
     const match = token.exec(latex)

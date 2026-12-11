@@ -167,6 +167,11 @@
   --focus-ring: var(--color-focus);
   --selection-bg: var(--color-soft);
   --selection-fg: var(--color-soft-text);
+  --plot-bg: var(--field-bg);
+  --plot-grid: var(--color-line);
+  --plot-axis: var(--color-muted);
+  --plot-line: var(--color-accent);
+  --plot-point: var(--color-text);
   --hero-bg: var(--p-color-hero-night);
   --hero-fg: var(--p-color-white);
   --hero-caption: var(--p-color-hero-caption);

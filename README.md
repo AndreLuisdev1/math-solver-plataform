@@ -36,7 +36,7 @@ Abra http://localhost:8085. Se a porta estiver ocupada, defina `APP_PORT=8086` e
 
 A calculadora aceita as quatro operações, parênteses, frações, números negativos, decimais e potências inteiras de −100 a 100. Também aceita `x` (com o valor informado no campo ao lado do editor), `π`, `sen`, `cos` e `tan`, com ângulos em graus ou radianos. Valores que não são racionais, como sen 45° ou π, aparecem com 12 casas decimais e o sinal `≈`. A expressão aceita até 160 caracteres e o histórico exibe as 30 contas mais recentes. Resultados com decimais que terminam em até 18 casas usam vírgula. Nos demais casos, o motor preserva o valor em forma de fração.
 
-Uma expressão com sinal de igual vira uma equação: resolvemos as de 1º e 2º grau com passos, conferência da solução e os casos sem solução. Equações de grau 3 ou maior, sistemas, equações com funções, gráficos e sincronização entre dispositivos ainda não existem. [Notação, exemplos e erros](docs/contrato-calculo.md) · [Planejamento](PLANEJAMENTO.md)
+Uma expressão com sinal de igual vira uma equação: resolvemos as de 1º e 2º grau com passos, conferência da solução e os casos sem solução. O botão **Traçar gráfico** desenha `y = f(x)` ou uma equação, com as raízes marcadas, arrastar, aproximar e uma descrição em texto. Os ângulos do gráfico são em radianos e os gráficos não ficam no histórico. Equações de grau 3 ou maior, sistemas, equações com funções e sincronização entre dispositivos ainda não existem. [Notação, exemplos e erros](docs/contrato-calculo.md) · [Planejamento](PLANEJAMENTO.md)
 
 ## Testar
 

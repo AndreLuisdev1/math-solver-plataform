@@ -1,5 +1,6 @@
 <script setup>
 import { nextTick, onMounted, ref } from 'vue'
+import Graph from './Graph.vue'
 import { savedLatex, toExpression } from './notation.js'
 
 const theme = ref(document.documentElement.dataset.theme || 'system')
@@ -50,6 +51,10 @@ const loadingHistory = ref(true)
 const historyHeading = ref(null)
 const historyRetry = ref(null)
 const busy = ref(false)
+const plotRequest = ref(null)
+const plotSection = ref(null)
+const plotting = ref(false)
+let plotCounter = 0
 const xValue = ref('')
 const xField = ref(null)
 const xInvalid = ref(false)
@@ -141,21 +146,51 @@ function rejectExpression(message) {
   focusEditor()
 }
 
-async function solve() {
-  if (busy.value) return
-  clearError()
+// Returns the text sent to the API, or null after showing what to correct.
+function readExpression() {
   const latex = editor.value.value
   let expression
   try {
     expression = restored?.latex === latex ? restored.expression : toExpression(latex)
   } catch (exception) {
     rejectExpression(exception.message)
-    return
+    return null
   }
   if (!expression.trim() || expression.length > 160) {
     rejectExpression('Digite uma expressão com até 160 caracteres.')
-    return
+    return null
   }
+  return expression
+}
+
+function drawPlot() {
+  if (busy.value || plotting.value) return
+  clearError()
+  const expression = readExpression()
+  if (expression === null) return
+  plotting.value = true
+  plotRequest.value = { expression, id: ++plotCounter }
+}
+
+function plotReady(data) {
+  plotting.value = false
+  resultAnnouncement.value = 'Gráfico: ' + data.title + '. ' + data.description
+  plotSection.value.scrollIntoView({ block: 'start' })
+}
+
+function plotFailed({ message, invalid }) {
+  plotting.value = false
+  plotRequest.value = null
+  if (invalid) rejectExpression(message)
+  else error.value = message
+}
+
+async function solve() {
+  if (busy.value) return
+  clearError()
+  const latex = editor.value.value
+  const expression = readExpression()
+  if (expression === null) return
   busy.value = true
   resultAnnouncement.value = ''
   try {
@@ -267,6 +302,7 @@ onMounted(loadHistory)
         <p id="expression-error" class="feedback" :class="{ error }" role="alert">{{ error }}</p>
         <div class="actions">
           <button class="primary" type="submit" :aria-disabled="busy">{{ busy ? 'Calculando…' : 'Calcular' }}</button>
+          <button type="button" class="example" :aria-disabled="plotting" @click="drawPlot">{{ plotting ? 'Traçando…' : 'Traçar gráfico' }}</button>
           <button type="button" class="example" @click="useExample">Usar exemplo</button>
         </div>
       </form>
@@ -293,6 +329,11 @@ onMounted(loadHistory)
       </section>
     </div>
     <p class="visually-hidden" role="status" aria-atomic="true">{{ resultAnnouncement }}</p>
+
+    <section v-if="plotRequest" ref="plotSection" class="graph panel" aria-labelledby="graph-heading">
+      <h2 id="graph-heading">Gráfico</h2>
+      <Graph :request="plotRequest" @ready="plotReady" @error="plotFailed" />
+    </section>
 
     <section class="history" aria-labelledby="history-heading">
       <h2 id="history-heading" ref="historyHeading" tabindex="-1">Histórico</h2>

@@ -15,7 +15,7 @@ test('rejeita notação incompleta, desconhecida ou longa demais', () => {
   assert.throws(() => toExpression(String.raw`\frac{1}{}`), /Complete a fração ou a potência/)
   assert.throws(() => toExpression('2^{'), /Complete a fração ou a potência/)
   assert.throws(() => toExpression(String.raw`\sqrt{4}`), /Use números, parênteses, frações/)
-  assert.throws(() => toExpression('y+1'), /Use números, parênteses, frações/)
+  assert.throws(() => toExpression('z+1'), /Use números, parênteses, frações/)
   assert.throws(() => toExpression('1}'), /Confira os agrupamentos/)
   assert.throws(() => toExpression('1'.repeat(1025)), /longa demais/)
 })
@@ -81,3 +81,7 @@ test('converte equações e reconstrói o sinal de igual', () => {
   assert.equal(toExpression(savedLatex({ expression: 'x^2-4=0', latex: null })), 'x^(2)-4=0')
 })
 
+test('aceita y para descrever uma função a ser traçada', () => {
+  assert.equal(toExpression('y=x^{2}-5x+6'), 'y=x^(2)-5x+6')
+  assert.equal(toExpression(String.raw`y=\tan\left(x\right)`), 'y=tan(x)')
+})

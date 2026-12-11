@@ -88,7 +88,7 @@ class PlotInput(BaseModel):
 
 
 class PlotPoint(BaseModel):
-    kind: Literal["root", "intercept"]
+    kind: Literal["root", "intercept", "intersection"]
     x: float
     y: float
     label: str

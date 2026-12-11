@@ -2,6 +2,7 @@ import math
 import re
 
 from engine import SYMBOLS, CalculationError
+from systems import equation_text, read_system
 
 TOKEN = re.compile(r"[0-9]+(?:[.,][0-9]+)?|sen|sin|cos|tan|pi|π|x|y|[()+*/^\-=]|[ \t]+")
 FUNCTIONS = {"sen": math.sin, "sin": math.sin, "cos": math.cos, "tan": math.tan}
@@ -263,10 +264,73 @@ def describe(title, x_min, x_max, roots, intercept, broken):
     return " ".join(text)
 
 
+def clip_line(a, b, c, x_min, x_max, y_min, y_max):
+    """Returns the part of ax + by = c inside the window enlarged by one window on each side, as a segment or None."""
+    width, height = x_max - x_min, y_max - y_min
+    xlo, xhi, ylo, yhi = x_min - width, x_max + width, y_min - height, y_max + height
+    if b == 0:
+        x = c / a
+        return [[round(x, 6), round(ylo, 6)], [round(x, 6), round(yhi, 6)]] if xlo <= x <= xhi else None
+    slope, offset = -a / b, c / b
+    if slope == 0:
+        return [[round(xlo, 6), round(offset, 6)], [round(xhi, 6), round(offset, 6)]] if ylo <= offset <= yhi else None
+    ends = sorted(((ylo - offset) / slope, (yhi - offset) / slope))
+    start, end = max(xlo, ends[0]), min(xhi, ends[1])
+    if start > end:
+        return None
+    return [[round(x, 6), round(slope * x + offset, 6)] for x in (start, end)]
+
+
+def pair_text(x, y):
+    first, second = number_text(x), number_text(y)
+    return f"({first}{'; ' if ',' in first + second else ', '}{second})"
+
+
+def describe_system(title, x_min, x_max, y_min, y_max, equations, cross):
+    text = [f"Gráfico de {title} para x de {number_text(x_min)} a {number_text(x_max)} e y de {number_text(y_min)} a {number_text(y_max)}."]
+    a1, b1, _ = equations[0]
+    a2, b2, _ = equations[1]
+    if cross is not None:
+        (x, y), inside = cross
+        text.append(f"As retas se cruzam em {pair_text(x, y)}" + ("." if inside else ", fora desta janela."))
+    elif any(a == 0 and b == 0 for a, b, _ in equations):
+        text.append("Uma das equações não descreve uma reta.")
+    elif a1 * equations[1][2] == a2 * equations[0][2] and b1 * equations[1][2] == b2 * equations[0][2]:
+        text.append("As duas equações descrevem a mesma reta.")
+    else:
+        text.append("As retas são paralelas e não se cruzam.")
+    return " ".join(text)
+
+
+def build_system_plot(expression, x_min, x_max, y_min, y_max):
+    _, _, equations = read_system(expression)
+    title = " e ".join(equation_text(*equation) for equation in equations)
+    segments = []
+    for a, b, c in equations:
+        if a != 0 or b != 0:
+            segment = clip_line(float(a), float(b), float(c), x_min, x_max, y_min, y_max)
+            if segment:
+                segments.append(segment)
+    (a1, b1, c1), (a2, b2, c2) = equations
+    determinant = a1 * b2 - a2 * b1
+    cross, points = None, []
+    if determinant != 0:
+        x, y = float((c1 * b2 - c2 * b1) / determinant), float((a1 * c2 - a2 * c1) / determinant)
+        inside = x_min <= x <= x_max and y_min <= y <= y_max
+        cross = (x, y), inside
+        points.append({"kind": "intersection", "x": round(x, 6) + 0.0, "y": round(y, 6) + 0.0, "label": pair_text(x, y)})
+    return {
+        "title": title, "segments": segments, "points": points, "angle_unit": "rad",
+        "description": describe_system(title, x_min, x_max, y_min, y_max, equations, cross),
+    }
+
+
 def build_plot(expression, x_min, x_max, y_min, y_max):
     for low, high in ((x_min, x_max), (y_min, y_max)):
         if not (finite(low) and finite(high)) or max(abs(low), abs(high)) > MAX_BOUND or not MIN_SPAN <= high - low <= MAX_SPAN:
             raise CalculationError("Use uma janela de visualização válida.")
+    if ";" in expression:
+        return build_system_plot(expression, x_min, x_max, y_min, y_max)
     expression = expression.strip()
     if not 1 <= len(expression) <= 160:
         raise CalculationError("Digite uma expressão com até 160 caracteres.")

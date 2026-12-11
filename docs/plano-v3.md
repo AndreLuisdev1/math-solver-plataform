@@ -30,9 +30,11 @@ A v3 continua com o percurso **escrever → calcular → entender → retomar**.
 
 **Aceite.** `x + y = 5; x − y = 1` dá `x = 3` e `y = 2`. `2x + 3y = 12; x − y = 1` dá `x = 3` e `y = 2` com os passos escolhidos. `x + y = 1; x + y = 2` explica que não há solução. `2x + 2y = 2; x + y = 1` explica que há infinitas soluções. Equação com incógnita ausente, termos de grau 2 ou três equações devolvem HTTP 422 com mensagem clara. Os testes do motor cobrem os casos e `check-storage` confirma que o sistema persiste.
 
-## Fase 12 · Interface de sistemas e gráfico das retas
+## Fase 12 · Interface de sistemas e gráfico das retas — concluída
 
-**Entrega.** Botão **Adicionar equação** (e **Remover**), com um editor por equação e rótulos acessíveis ("Equação 1", "Equação 2"). A resolução mostra a solução em `x` e `y`. **Traçar gráfico** desenha as duas retas e marca a interseção. O histórico mostra o sistema inteiro e **Usar no editor** recria os dois campos. A tela funciona a 320 px, nos dois temas e com movimento reduzido.
+[PR #18](https://github.com/AndreLuisdev1/math-solver-plataform/pull/18)
+
+**Entrega.** Botão **Adicionar equação** (e **Remover equação**), com um editor por equação e rótulos acessíveis ("Equação 1", "Equação 2"). Com duas equações, o campo de valor de x e o seletor de ângulos saem da tela, porque não valem para sistemas. A resolução mostra a solução em `x` e `y`. **Traçar gráfico** desenha as duas retas e marca a interseção. O histórico mostra o sistema inteiro e **Usar no editor** recria os dois campos. A tela funciona a 320 px, nos dois temas e com movimento reduzido.
 
 **Aceite.** Pelo teclado e pelo mouse, é possível escrever `x + y = 5` e `x − y = 1`, resolver e ver o gráfico com a interseção em `(3, 2)`. Recarregar a página e escolher o sistema no histórico recria os dois campos. O Playwright cobre o percurso, os contrastes dos dois temas passam e, se for preciso um token novo, ele entra em `frontend/src/tokens.json`.
 

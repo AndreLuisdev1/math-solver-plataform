@@ -232,6 +232,8 @@ math-field::part(menu-toggle), math-field::part(virtual-keyboard-toggle) {
 }
 
 math-field[aria-invalid="true"] { border-color: var(--field-invalid); }
+.equation-field + .equation-field { margin-top: var(--p-space-12); }
+.equation-label { display: block; margin-bottom: var(--p-space-4); font-size: var(--text-small); font-weight: var(--weight-label); }
 .field-help { color: var(--field-help); font-size: var(--text-small); margin: var(--p-space-8) 0 0; }
 .symbols {
   display: grid;

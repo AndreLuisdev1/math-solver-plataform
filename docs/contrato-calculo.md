@@ -54,7 +54,7 @@ O botão **Traçar gráfico** envia o texto do editor a POST /api/plots junto da
 
 A função pode vir como `y = f(x)` ou apenas `f(x)`. Uma equação com sinal de igual, como `x² − 5x + 6 = 0`, é traçada como a diferença dos lados, então as raízes do gráfico são as soluções da equação. A expressão aceita `x`, `π`, `sen`, `cos`, `tan`, as quatro operações, potências e o produto implícito (`2x`, `2(x+1)`). Os ângulos são sempre em radianos, e o seletor de graus vale só para as contas. A janela precisa ter largura e altura entre 0,000001 e 1.000.000.
 
-A resposta traz `title` (a função em texto), `segments` (as linhas, como listas de pares x e y), `points` (as raízes e o cruzamento com o eixo y, com `kind`, `x`, `y` e `label`), `description` (um texto em português que também serve ao leitor de tela) e `angle_unit`. O motor avalia 800 pontos, quebra a linha onde a função não existe ou salta de sinal por uma assíntota, como na tangente e em 1/x, e limita os valores muito acima da janela. As raízes são aproximações numéricas, mostradas com até 6 casas decimais.
+Com duas equações separadas por `;`, a API traça as duas retas (uma entrada em `segments` para cada uma, cortadas a uma janela de distância da janela visível) e devolve o ponto `intersection` em `points`, com a legenda `(x, y)`. Retas paralelas ou iguais não têm ponto e a `description` explica o caso. Um cruzamento fora da janela aparece só na descrição. A resposta traz `title` (a função em texto), `segments` (as linhas, como listas de pares x e y), `points` (as raízes e o cruzamento com o eixo y, com `kind`, `x`, `y` e `label`), `description` (um texto em português que também serve ao leitor de tela) e `angle_unit`. O motor avalia 800 pontos, quebra a linha onde a função não existe ou salta de sinal por uma assíntota, como na tangente e em 1/x, e limita os valores muito acima da janela. As raízes são aproximações numéricas, mostradas com até 6 casas decimais.
 
 | No editor | Resultado |
 |---|---|
@@ -63,6 +63,7 @@ A resposta traz `title` (a função em texto), `segments` (as linhas, como lista
 | y = tan(x) | Um trecho por ramo, sem ligar os lados de cada assíntota |
 | y = 1/x | Dois ramos, sem raízes e sem cruzamento com o eixo y |
 | y = x^0,5 | Só para x ≥ 0, onde a raiz existe |
+| x + y = 5 e x − y = 1 (duas equações) | Duas retas e o ponto `intersection` com a legenda (3, 2) |
 
 | Entrada ou limite | Comportamento esperado |
 |---|---|

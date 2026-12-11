@@ -50,7 +50,7 @@ O README reúne a demonstração, as capturas finais e as instruções para roda
 
 ## Limites desta versão
 
-A v1 fica restrita à aritmética exata, ao histórico local e ao uso individual. Equações, gráficos e trigonometria foram entregues na [v2](docs/plano-v2.md). Equações de 3º grau e sistemas 2×2 foram entregues na [v3](docs/plano-v3.md). Sincronização e contas de usuário ficam para uma decisão posterior. A proposta de páginas Início, Sobre e Contato continua condicionada à aprovação prevista no [DESIGN.md](DESIGN.md). Essas páginas não bloqueiam a entrega da calculadora.
+A v1 fica restrita à aritmética exata, ao histórico local e ao uso individual. Equações, gráficos e trigonometria foram entregues na [v2](docs/plano-v2.md). Equações de 3º grau e sistemas 2×2 foram entregues na [v3](docs/plano-v3.md). A sala de aula com o professor 3D segue no [plano da v4](docs/plano-v4.md). Sincronização e contas de usuário ficam para uma decisão posterior. A proposta de páginas Início, Sobre e Contato continua condicionada à aprovação prevista no [DESIGN.md](DESIGN.md). Essas páginas não bloqueiam a entrega da calculadora.
 
 ## Como executar o roteiro
 

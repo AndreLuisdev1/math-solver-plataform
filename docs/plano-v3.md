@@ -22,7 +22,9 @@ A v3 continua com o percurso **escrever → calcular → entender → retomar**.
 
 **Aceite.** `x³ − 6x² + 11x − 6 = 0` dá `x = 1`, `x = 2` ou `x = 3`. `x³ − 8 = 0` dá `x = 2` com a nota de que as outras raízes não são reais. `x³ − 2 = 0` dá `x ≈ 1,259921049895`. `x³ = 0` dá `x = 0`. Termos fora do 3º grau, como `x⁴`, devolvem HTTP 422 com "Só resolvemos equações até o 3º grau.". Os testes do motor e do Playwright cobrem os casos e as equações de 1º e 2º grau continuam com os mesmos passos. Raízes aproximadas não são conferidas por substituição, como já era no 2º grau.
 
-## Fase 11 · Sistemas 2×2 no motor e na API
+## Fase 11 · Sistemas 2×2 no motor e na API — concluída
+
+[PR #17](https://github.com/AndreLuisdev1/math-solver-plataform/pull/17)
 
 **Entrega.** Novo módulo `backend/systems.py`. Aceita duas equações lineares em `x` e `y` e devolve a solução com os passos de substituição ou de eliminação, a conferência nas duas equações e a classificação (única, impossível, indeterminado). Integra em `main.py` pelo separador `;`.
 

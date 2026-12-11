@@ -38,7 +38,9 @@ A v3 continua com o percurso **escrever → calcular → entender → retomar**.
 
 **Aceite.** Pelo teclado e pelo mouse, é possível escrever `x + y = 5` e `x − y = 1`, resolver e ver o gráfico com a interseção em `(3, 2)`. Recarregar a página e escolher o sistema no histórico recria os dois campos. O Playwright cobre o percurso, os contrastes dos dois temas passam e, se for preciso um token novo, ele entra em `frontend/src/tokens.json`.
 
-## Fase 13 · Fechar a v3
+## Fase 13 · Fechar a v3 — concluída
+
+[Validação da v3](validacao-v3.md) · [README](../README.md) · [PR #19](https://github.com/AndreLuisdev1/math-solver-plataform/pull/19)
 
 **Entrega.** Atualizar o README e `docs/contrato-calculo.md` com a demonstração e os limites novos, tirar capturas nos dois temas, medir de novo abertura e consumo e registrar em `docs/validacao-v3.md`, no mesmo formato da validação da v2.
 
@@ -48,8 +50,6 @@ A v3 continua com o percurso **escrever → calcular → entender → retomar**.
 
 Sistemas 3×3 ou maiores, sistemas com equação de 2º grau, equações de grau 4 ou maior, funções dentro de equações, gráficos no histórico, derivadas e integrais, gráficos 3D, sincronização e contas de usuário.
 
-## Perguntas abertas
+## Decisões sobre as perguntas abertas
 
-1. **Ordem:** 10 → 11 → 12 segue as dependências (o sistema precisa do motor antes da interface). Prefere começar pelos sistemas?
-2. **Passos de 3º grau sem raiz racional:** mostrar a fórmula de Cardano completa ou só dizer que a raiz foi calculada numericamente, com a conferência? A proposta é a segunda opção, por ser mais curta e verificável.
-3. **Gráfico do sistema:** a Fase 12 inclui o gráfico das retas. Se quiser uma entrega menor, ele sai e vira item da v4.
+Sem resposta explícita, valeram as propostas: a ordem 10 → 11 → 12, os passos de 3º grau sem raiz racional com o cálculo numérico (sem a fórmula de Cardano completa) e o gráfico das retas dentro da Fase 12.

@@ -198,4 +198,5 @@ def calculate(expression, x=None, angle="deg"):
     return {
         "expression": expression, "result": result, "steps": parser.steps,
         "x": display(value_of_x) if value_of_x is not None else None, "angle": angle,
+        "kind": "calculation",
     }

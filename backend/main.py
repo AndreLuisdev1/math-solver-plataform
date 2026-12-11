@@ -11,6 +11,7 @@ from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field
 
 from engine import CalculationError, calculate
+from equations import solve_equation
 
 
 def connect():
@@ -31,6 +32,7 @@ def init_database():
         db.execute("ALTER TABLE calculations ADD COLUMN IF NOT EXISTS latex text")
         db.execute("ALTER TABLE calculations ADD COLUMN IF NOT EXISTS x text")
         db.execute("ALTER TABLE calculations ADD COLUMN IF NOT EXISTS angle text")
+        db.execute("ALTER TABLE calculations ADD COLUMN IF NOT EXISTS kind text")
 
 
 @asynccontextmanager
@@ -72,6 +74,7 @@ class Calculation(BaseModel):
     latex: str | None = None
     x: str | None = None
     angle: Literal["deg", "rad"] | None = None
+    kind: Literal["calculation", "equation"] | None = None
 
 
 @app.get("/api/health")
@@ -82,13 +85,16 @@ def health():
 @app.post("/api/calculations", status_code=201, response_model=Calculation, response_model_exclude_unset=True)
 def create_calculation(request: CalculationInput):
     try:
-        item = calculate(request.expression, request.x, request.angle)
+        if "=" in request.expression:
+            item = solve_equation(request.expression)
+        else:
+            item = calculate(request.expression, request.x, request.angle)
     except CalculationError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
     with connect() as db:
         return db.execute(
-            "INSERT INTO calculations (expression, result, steps, latex, x, angle) VALUES (%s, %s, %s, %s, %s, %s) RETURNING *",
-            (item["expression"], item["result"], Jsonb(item["steps"]), request.latex, item["x"], item["angle"]),
+            "INSERT INTO calculations (expression, result, steps, latex, x, angle, kind) VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING *",
+            (item["expression"], item["result"], Jsonb(item["steps"]), request.latex, item["x"], item["angle"], item["kind"]),
         ).fetchone()
 
 

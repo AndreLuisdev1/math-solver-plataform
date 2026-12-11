@@ -1,7 +1,7 @@
 // Translate MathLive's supported LaTeX subset and preserve fraction grouping.
 export function toExpression(latex) {
   if (latex.length > 1024) throw new Error('A expressão é longa demais.')
-  const token = /\\(?:left|right|times|cdot|div|frac|sin|cos|tan|pi)(?![a-zA-Z])|[0-9.,()+*/^{}x-]|\s+/gy
+  const token = /\\(?:left|right|times|cdot|div|frac|sin|cos|tan|pi)(?![a-zA-Z])|[0-9.,()+*/^{}x=-]|\s+/gy
   const tokens = []
   while (token.lastIndex < latex.length) {
     const match = token.exec(latex)
@@ -41,7 +41,7 @@ export function toExpression(latex) {
 
 // Older records only have the arithmetic text accepted by the API.
 export function toEditorLatex(expression) {
-  const tokens = expression.match(/[0-9]+(?:[.,][0-9]+)?|sen|sin|cos|tan|pi|π|x|[()+*/^−×·÷-]/g) ?? []
+  const tokens = expression.match(/[0-9]+(?:[.,][0-9]+)?|sen|sin|cos|tan|pi|π|x|[()+*/^−×·÷=-]/g) ?? []
   const functions = { sen: '\\sin', sin: '\\sin', cos: '\\cos', tan: '\\tan' }
   const operators = {
     ...functions, '*': '\\times ', '×': '\\times ', '·': '\\cdot ', '/': '\\div ', '÷': '\\div ', '−': '-', pi: '\\pi', 'π': '\\pi',

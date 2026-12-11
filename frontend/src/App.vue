@@ -60,11 +60,12 @@ const symbols = [
   ['+', '+', 'Somar'], ['−', '-', 'Subtrair'], ['×', '\\times', 'Multiplicar'], ['÷', '\\div', 'Dividir'],
   ['( )', '\\left(#0\\right)', 'Inserir parênteses'], ['xⁿ', '#@^{#?}', 'Inserir potência'], ['a⁄b', '\\frac{#@}{#?}', 'Inserir fração'],
   ['sen', '\\sin\\left(#0\\right)', 'Inserir seno'], ['cos', '\\cos\\left(#0\\right)', 'Inserir cosseno'],
-  ['tan', '\\tan\\left(#0\\right)', 'Inserir tangente'], ['π', '\\pi', 'Inserir pi'], ['x', 'x', 'Inserir x'],
+  ['tan', '\\tan\\left(#0\\right)', 'Inserir tangente'], ['π', '\\pi', 'Inserir pi'], ['x', 'x', 'Inserir x'], ['=', '=', 'Inserir igual'],
 ]
 
 // Keep the approximation sign attached to its number when the result wraps.
 const shown = result => result.replace('≈ ', '≈\u00a0')
+const resultLabel = item => (item.kind === 'equation' ? 'Solução' : 'Resultado')
 
 function insert(latex) {
   editor.value.insert(latex, { focus: true })
@@ -95,7 +96,7 @@ async function loadHistory() {
 
 function select(item) {
   active.value = item
-  resultAnnouncement.value = 'Resultado: ' + item.result
+  resultAnnouncement.value = resultLabel(item) + ': ' + item.result
   clearError()
   showPanel(1)
 }
@@ -252,7 +253,7 @@ onMounted(loadHistory)
               id="x-value" ref="xField" v-model="xValue" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"
               :aria-invalid="xInvalid" :aria-describedby="xInvalid ? 'x-help expression-error' : 'x-help'" @input="clearError"
             >
-            <p id="x-help" class="field-help">Só é preciso quando a conta usa x</p>
+            <p id="x-help" class="field-help">Só é preciso quando a conta usa x. Numa equação, o x é descoberto</p>
           </div>
           <fieldset class="option">
             <legend>Ângulos em</legend>
@@ -275,7 +276,7 @@ onMounted(loadHistory)
         <template v-if="active">
           <Transition name="result" mode="out-in" appear>
             <div :key="active.id" class="answer">
-              <span>Resultado</span>
+              <span>{{ resultLabel(active) }}</span>
               <output aria-live="off" data-testid="result">{{ shown(active.result) }}</output>
             </div>
           </Transition>

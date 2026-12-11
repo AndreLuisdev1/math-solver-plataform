@@ -1,0 +1,12 @@
+Professor da sala de aula (frontend/src/assets/professor.glb e professor.webp)
+
+Modelo: Business Man, personagem de terno do Ultimate Modular Men Pack
+Autor: Quaternius (https://quaternius.com)
+Pacote: https://quaternius.com/packs/ultimatemodularcharacters.html
+Arquivo usado: https://poly.pizza/m/JFrLIKqvCH (business-man.glb, 1.529.248 bytes, baixado em 11/12/2026)
+Licença: CC0 1.0 Universal, domínio público
+https://creativecommons.org/publicdomain/zero/1.0/
+
+O arquivo foi reduzido com scripts/build-teacher.mjs (seis animações, meshopt e
+quantização). A imagem parada foi renderizada a partir do modelo reduzido.
+A CC0 não exige atribuição. O crédito fica registrado aqui por cortesia.

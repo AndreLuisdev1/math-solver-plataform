@@ -1,6 +1,7 @@
 <script setup>
 import { nextTick, onMounted, ref } from 'vue'
 import Graph from './Graph.vue'
+import Teacher from './Teacher.vue'
 import { EQUATION_SEPARATOR, savedLatexes, toExpression } from './notation.js'
 
 const theme = ref(document.documentElement.dataset.theme || 'system')
@@ -289,7 +290,7 @@ onMounted(loadHistory)
         <h1 id="title">Calcule passo a passo</h1>
         <p>Veja a ordem das operações e o resultado de cada etapa</p>
       </div>
-      <img class="intro-art" src="/images/abertura-calculo.webp" alt="" width="1200" height="500" fetchpriority="high" decoding="async">
+      <Teacher />
     </section>
 
     <div class="panel-nav" role="group" aria-label="Painéis da calculadora">

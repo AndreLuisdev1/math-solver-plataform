@@ -3,5 +3,5 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY engine.py main.py test_engine.py ./
+COPY engine.py equations.py main.py test_engine.py test_equations.py ./
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

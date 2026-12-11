@@ -44,19 +44,33 @@ assert.equal(savedWithX.x, '30')
 assert.equal(savedWithX.angle, 'deg')
 assert.equal(savedWithX.steps[0].equation, 'x = 30')
 
+assert.equal(saved.kind, 'calculation')
+
+const equation = await send('x^2-5x+6=0')
+assert.equal(equation.status, 201)
+const savedEquation = await equation.json()
+assert.equal(savedEquation.result, 'x = 2 ou x = 3')
+assert.equal(savedEquation.kind, 'equation')
+assert.equal(savedEquation.x, null)
+assert.equal(savedEquation.steps[1].equation, 'Δ = (-5)² − 4 × 1 × 6 = 1')
+
 const history = await readHistory()
-assert.deepEqual(history[0], savedWithX)
-assert.deepEqual(history[1], saved)
+assert.deepEqual(history[0], savedEquation)
+assert.deepEqual(history[1], savedWithX)
+assert.deepEqual(history[2], saved)
 const legacy = history.find(item => item.id === legacyId)
 assert.equal(legacy.latex, null)
 assert.equal(legacy.x, null)
 assert.equal(legacy.angle, null)
+assert.equal(legacy.kind, null)
 assert.deepEqual(legacy.steps, [{ rule: 'Somar', equation: '2 + 3 = 5' }])
 for (const [invalid, detail] of [
   ['1/0', 'Divisão por zero não é permitida.'],
   ['1+', 'Era esperado um número ou uma expressão entre parênteses.'],
   ['x+1', 'Informe o valor de x para calcular.'],
   ['tan(90)', 'A tangente não existe para este ângulo.'],
+  ['x^3=8', 'Só resolvemos equações até o 2º grau.'],
+  ['2=3', 'Inclua x na equação para encontrar a solução.'],
   ['1'.repeat(161), 'string_too_long'],
 ]) {
   const rejected = await send(invalid)
@@ -71,4 +85,5 @@ execFileSync('docker', ['compose', 'up', '--no-build', '-d', '--wait'], { stdio:
 const recovered = await readHistory()
 assert.deepEqual(recovered.find(item => item.id === saved.id), saved)
 assert.deepEqual(recovered.find(item => item.id === savedWithX.id), savedWithX)
+assert.deepEqual(recovered.find(item => item.id === savedEquation.id), savedEquation)
 console.log('O histórico e os passos sobreviveram à recriação dos serviços.')

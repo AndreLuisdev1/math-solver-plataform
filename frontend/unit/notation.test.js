@@ -68,3 +68,16 @@ test('mantém o LaTeX salvo com funções quando ele corresponde à expressão',
   assert.equal(savedLatex({ expression: 'sen(30)', latex }), latex)
   assert.equal(savedLatex({ expression: 'sen(30)', latex: null }), String.raw`\sin(30)`)
 })
+
+test('converte equações e reconstrói o sinal de igual', () => {
+  assert.equal(toExpression('2x+3=11'), '2x+3=11')
+  assert.equal(toExpression('x^2-5x+6=0'), 'x^2-5x+6=0')
+  assert.equal(toExpression(String.raw`\frac{x}{2}=3`), '((x)/(2))=3')
+  assert.equal(toExpression(String.raw`3\left(x+1\right)=2x+7`), '3(x+1)=2x+7')
+  assert.equal(toEditorLatex('2x+3=11'), '2x+3=11')
+  assert.equal(toEditorLatex('x^2-5x+6=0'), 'x^{2}-5x+6=0')
+  assert.equal(toEditorLatex('3(x+1)=2x+7'), '3(x+1)=2x+7')
+  assert.equal(savedLatex({ expression: 'x^2-4=0', latex: null }), 'x^{2}-4=0')
+  assert.equal(toExpression(savedLatex({ expression: 'x^2-4=0', latex: null })), 'x^(2)-4=0')
+})
+

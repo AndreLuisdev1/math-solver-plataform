@@ -10,16 +10,18 @@ A v2 continua com o percurso **escrever → calcular → entender → retomar**,
 | Exatidão | Manter `Fraction` para racionais. Valores notáveis de ângulo (0°, 30°, 45°, 60°, 90°...) dão resultado exato. Os demais mostram aproximação decimal, identificada como tal. | O README promete aritmética exata. Seno de 20° não é racional, então a aproximação precisa ser explícita. |
 | Unidade de ângulo | Seletor **graus / radianos**, com **graus** como padrão nas contas e **radianos** nos gráficos. | A decisão é sua. Veja as perguntas abertas. |
 | Gráficos | O backend calcula os pontos (`POST /api/plots`). O frontend desenha em SVG nativo com Vue, sem biblioteca de gráficos. | Mantém um só motor e respeita a regra de CSS e Vue nativos. |
-| Histórico | Uma coluna `kind` (`calculation`, `equation`, `plot`) na tabela existente. Registros antigos valem `calculation`. | Menor mudança que preserva o histórico atual. |
+| Histórico | Uma coluna `kind` (`calculation`, `equation`, `plot`) na tabela existente. Registros antigos têm `kind` nulo e a interface os trata como contas. | Menor mudança que preserva o histórico atual. |
 | Editor | Estender `notation.js` para `x`, `=`, `\sin`, `\cos`, `\tan` e `\pi`. | O MathLive já produz esse LaTeX. |
 
-## Fase 6 · Incógnita, constantes e funções — a fazer
+## Fase 6 · Incógnita, constantes e funções — concluída
+
+[PR #11](https://github.com/AndreLuisdev1/math-solver-plataform/pull/11)
 
 **Entrega.** O motor aceita `x`, `π` e as funções trigonométricas em expressões. Avaliar uma expressão com `x` pede um valor para `x`. O frontend converte o novo LaTeX e documenta a notação em `docs/contrato-calculo.md`. Os passos explicam as funções, por exemplo "O seno de 30° vale 1/2".
 
 **Aceite.** `sen(30°) + 1/2` dá `1` com os dois passos explicados. `sen(20°)` mostra o valor aproximado, marcado como tal. Entradas inválidas, como `sen()` ou `x` sem valor, devolvem HTTP 422 com mensagem clara. Os testes do motor, da notação e do Playwright cobrem os casos, e as contas da v1 continuam com o mesmo resultado.
 
-## Fase 7 · Equações — a fazer
+## Fase 7 · Equações — em revisão
 
 **Entrega.** Resolver equações de 1º grau (`2x + 3 = 11`) e de 2º grau (`x² − 5x + 6 = 0`) com passos e justificativas em português. Para o 2º grau, mostrar o discriminante e a fórmula. Detectar e explicar os casos sem solução e com infinitas soluções. O histórico guarda o tipo e permite **Usar no editor**.
 

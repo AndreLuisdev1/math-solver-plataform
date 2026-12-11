@@ -1,3 +1,4 @@
+import math
 import operator
 import re
 from fractions import Fraction
@@ -7,9 +8,17 @@ class CalculationError(ValueError):
     pass
 
 
-TOKEN = re.compile(r"[0-9]+(?:[.,][0-9]+)?|[()+*/^\-]|[ \t]+")
+TOKEN = re.compile(r"[0-9]+(?:[.,][0-9]+)?|sen|sin|cos|tan|pi|π|x|[()+*/^\-]|[ \t]+")
 SYMBOLS = str.maketrans({"×": "*", "·": "*", "÷": "/", "−": "-"})
 POWER_RULE = "Elevar à potência"
+PLACES = 12
+PI = Fraction("3.141592653590")
+MAX_ANGLE = 1_000_000
+FUNCTIONS = {
+    "sen": ("sen", "seno", math.sin), "sin": ("sen", "seno", math.sin),
+    "cos": ("cos", "cosseno", math.cos), "tan": ("tan", "tangente", math.tan),
+}
+NUMBER = re.compile(r"-?[0-9]+(?:[.,][0-9]+)?")
 OPERATORS = {
     "+": (10, operator.add, "+", "Somar", "Some os valores após resolver as operações com prioridade."),
     "-": (10, operator.sub, "−", "Subtrair", "Subtraia após resolver as operações com prioridade."),
@@ -36,16 +45,65 @@ def operand(value):
     return f"({text})" if value < 0 or "/" in text else text
 
 
+def trigonometry(name, function, angle, unit):
+    """Return the value and whether it is exact. Irrational values keep PLACES decimals."""
+    if abs(angle) > MAX_ANGLE:
+        raise CalculationError("Use um ângulo com no máximo 1.000.000.")
+    if name == "tan" and unit == "deg" and angle % 180 == 90:
+        raise CalculationError("A tangente não existe para este ângulo.")
+    value = function(float(angle) * (math.pi / 180 if unit == "deg" else 1))
+    # Only whole degrees can be exact: sen and cos are 0, ±1/2 or ±1 and tan is 0 or ±1 (Niven's theorem).
+    if (unit == "deg" and angle.denominator == 1) or angle == 0:
+        twice = value * 2
+        if name != "tan" and abs(twice - round(twice)) < 1e-12:
+            return Fraction(round(twice), 2), True
+        if name == "tan" and abs(value - round(value)) < 1e-12:
+            return Fraction(round(value)), True
+    return Fraction(f"{value:.{PLACES}f}"), False
+
+
 class Parser:
-    def __init__(self, tokens):
+    def __init__(self, tokens, x=None, unit="deg"):
         self.tokens = iter(tokens)
         self.current = next(self.tokens, "")
         self.steps = []
+        self.x = x
+        self.unit = unit
+        self.approximate = False
+        self.noted = set()
+
+    def note(self, key, rule, equation, explanation):
+        if key not in self.noted:
+            self.noted.add(key)
+            self.steps.append({"rule": rule, "equation": equation, "explanation": explanation})
 
     def take(self):
         token = self.current
         self.current = next(self.tokens, "")
         return token
+
+    def function(self, token):
+        name, noun, function = FUNCTIONS[token]
+        if self.current != "(":
+            raise CalculationError(f"Use parênteses depois de {name}, por exemplo {name}(30).")
+        self.take()
+        angle = self.expression(grouped=True)
+        if self.take() != ")":
+            raise CalculationError("Feche o parêntese que ficou aberto.")
+        value, exact = trigonometry(name, function, angle, self.unit)
+        unit = "°" if self.unit == "deg" else " rad"
+        shown = f"{display(angle)}{unit}"
+        if exact:
+            explanation = f"O {noun} de {shown} vale {display(value)}."
+        else:
+            self.approximate = True
+            explanation = f"O {noun} de {shown} não é um número racional, então usamos a aproximação com {PLACES} casas decimais."
+        self.steps.append({
+            "rule": f"Calcular o {noun}",
+            "equation": f"{name}({shown}) {'=' if exact else '≈'} {display(value)}",
+            "explanation": explanation,
+        })
+        return value
 
     def expression(self, minimum=0, *, grouped=False):
         token = self.take()
@@ -66,6 +124,18 @@ class Parser:
                     "explanation": explanation,
                 })
                 value = -value
+        elif token in FUNCTIONS:
+            value = self.function(token)
+        elif token == "x":
+            if self.x is None:
+                raise CalculationError("Informe o valor de x para calcular.")
+            value = self.x
+            self.note("x", "Substituir x", f"x = {display(value)}", "Troque x pelo valor informado.")
+        elif token in ("pi", "π"):
+            value = PI
+            self.approximate = True
+            self.note("pi", "Usar o valor de π", f"π ≈ {display(PI)}",
+                      f"π é irracional, então usamos a aproximação com {PLACES} casas decimais.")
         elif token and token[0].isdigit():
             value = Fraction(token.replace(",", "."))
         else:
@@ -100,16 +170,32 @@ class Parser:
         return value
 
 
-def calculate(expression):
+def parse_x(text):
+    if text is None or not text.strip():
+        return None
+    text = text.strip().translate(SYMBOLS)
+    if not NUMBER.fullmatch(text):
+        raise CalculationError("Digite o valor de x como um número, por exemplo 3 ou -1,5.")
+    return Fraction(text.replace(",", "."))
+
+
+def calculate(expression, x=None, angle="deg"):
+    if angle not in ("deg", "rad"):
+        raise CalculationError("Escolha graus ou radianos para os ângulos.")
+    value_of_x = parse_x(x)
     expression = expression.strip()
     if not 1 <= len(expression) <= 160:
         raise CalculationError("Digite uma expressão com até 160 caracteres.")
     normalized = expression.translate(SYMBOLS)
     matches = TOKEN.findall(normalized)
     if "".join(matches) != normalized:
-        raise CalculationError("Use números, parênteses e os operadores +, −, ×, ÷ e ^.")
-    parser = Parser([token for token in matches if not token.isspace()])
+        raise CalculationError("Use números, x, π, sen, cos, tan, parênteses e os operadores +, −, ×, ÷ e ^.")
+    parser = Parser([token for token in matches if not token.isspace()], value_of_x, angle)
     value = parser.expression()
     if parser.current:
         raise CalculationError("Confira os parênteses e use um operador entre os valores.")
-    return {"expression": expression, "result": display(value), "steps": parser.steps}
+    result = ("≈ " if parser.approximate else "") + display(value)
+    return {
+        "expression": expression, "result": result, "steps": parser.steps,
+        "x": display(value_of_x) if value_of_x is not None else None, "angle": angle,
+    }

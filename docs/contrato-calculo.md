@@ -4,6 +4,8 @@ No editor, use números inteiros, decimais com vírgula ou ponto, sinais, parên
 
 A API aceita multiplicação por *, × ou ·, divisão por / ou ÷ e subtração por hífen ou −. Potências usam ^. Use um operador explícito entre os valores. Espaços e tabulações separam tokens. O motor aplica potências da direita para a esquerda e calcula a potência antes do sinal unário. Multiplicação e divisão precedem soma e subtração. Operações com a mesma precedência, salvo potências, seguem da esquerda para a direita.
 
+Além dos números, a expressão aceita `x`, `π` (ou `pi`) e as funções `sen` (ou `sin`), `cos` e `tan`. Toda função leva o argumento entre parênteses, como em `sen(30)`. O campo opcional `x` da requisição traz o valor de `x`, um número com vírgula ou ponto. O campo opcional `angle` vale `deg` (graus, o padrão) ou `rad` (radianos) e define a unidade do argumento das funções. Uma conta com `x` e sem o valor devolve HTTP 422.
+
 O campo opcional latex guarda a notação original do editor, com até 1024 caracteres. O motor calcula a partir de expression. Quando uma conta antiga tem latex nulo, o editor reconstrói a notação a partir da expressão salva.
 
 | No editor | Texto para a API | Resultado | Igualdades na ordem |
@@ -13,8 +15,13 @@ O campo opcional latex guarda a notação original do editor, com até 1024 cara
 | 0,1 + 0,2 | 0,1+0,2 | 0,3 | 0,1 + 0,2 = 0,3 |
 | 1 ÷ 3 + 1 ÷ 3 | 1/3+1/3 | 2/3 | 1 ÷ 3 = 1/3 → 1 ÷ 3 = 1/3 → (1/3) + (1/3) = 2/3 |
 | −2² | -2^(2) | -4 | 2 ^ 2 = 4 → −4 = -4 |
+| sen(30) + 1 ÷ 2, em graus | sen(30)+((1)/(2)) | 1 | sen(30°) = 0,5 → 1 ÷ 2 = 0,5 → 0,5 + 0,5 = 1 |
+| sen(45), em graus | sen(45) | ≈ 0,707106781187 | sen(45°) ≈ 0,707106781187 |
+| x + 7, com x = 3 | x+7 | 10 | x = 3 → 3 + 7 = 10 |
 
-O resultado é exato. Inteiros aparecem sem casas decimais. Um decimal que termina em até 18 casas usa vírgula. Os demais resultados aparecem em forma de fração. Cada passo contém rule e equation. Novos cálculos também incluem explanation, uma justificativa em português gerada pela regra matemática. Registros anteriores podem trazer apenas rule e equation. Uma entrada composta só por um número tem uma lista de passos vazia.
+O resultado é exato. Inteiros aparecem sem casas decimais. Um decimal que termina em até 18 casas usa vírgula. Os demais resultados aparecem em forma de fração.
+
+Seno, cosseno e tangente são exatos quando o valor é racional, como sen 30° = 0,5, cos 60° = 0,5 e tan 45° = 1. Isso vale para graus inteiros, e em radianos só para o ângulo 0. Nos demais casos, como sen 45° (√2/2) e sen 20°, e sempre que a conta usa π, o motor aproxima o valor com 12 casas decimais. O passo mostra `≈` em vez de `=` e o resultado começa com `≈`. Os passos seguintes calculam em cima do valor aproximado. Cada passo contém rule e equation. Novos cálculos também incluem explanation, uma justificativa em português gerada pela regra matemática. Registros anteriores podem trazer apenas rule e equation. Uma entrada composta só por um número tem uma lista de passos vazia.
 
 Uma conta aceita retorna HTTP 201 com id, expression, result, steps e created_at. O GET em /api/calculations retorna as 30 contas mais recentes. Erros matemáticos retornam HTTP 422 com uma mensagem no campo detail. Falhas de validação do JSON, como exceder o limite do campo, usam a lista de detalhes do FastAPI. Entradas rejeitadas ficam fora do histórico.
 
@@ -25,6 +32,12 @@ Uma conta aceita retorna HTTP 201 com id, expression, result, steps e created_at
 | Expressão vazia ou só com espaços | O editor pede uma expressão. O motor exige pelo menos um caractere após aparar os espaços nas extremidades. |
 | Mais de 160 caracteres no texto da expressão | O editor informa o limite após a conversão. Se enviada diretamente à API, a entrada recebe HTTP 422. |
 | Expoente fracionário, fora de −100 a 100 ou 0 elevado a 0 | HTTP 422 com a mensagem da regra correspondente. |
+| x sem valor | HTTP 422 com a mensagem “Informe o valor de x para calcular.” |
+| Valor de x que não é um número | HTTP 422 com a mensagem “Digite o valor de x como um número, por exemplo 3 ou -1,5.” |
+| tan(90), tan(270) e equivalentes em graus | HTTP 422 com a mensagem “A tangente não existe para este ângulo.” |
+| Função sem parênteses, como sen 30 | HTTP 422 com a mensagem “Use parênteses depois de sen, por exemplo sen(30).” |
+| Ângulo acima de 1.000.000 | HTTP 422 com a mensagem “Use um ângulo com no máximo 1.000.000.” |
+| Multiplicação implícita, como 2x ou 2π | HTTP 422. Escreva o operador, como em 2 × x. |
 | Operação intermediária com numerador ou denominador acima de 384 bits | HTTP 422 com a mensagem “O resultado intermediário excede o limite de tamanho.” |
 
 ## Onde verificar

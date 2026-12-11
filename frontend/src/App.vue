@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { nextTick, onMounted, ref } from 'vue'
 import { savedLatex, toExpression } from './notation.js'
 
 const theme = ref(document.documentElement.dataset.theme || 'system')
@@ -50,12 +50,21 @@ const loadingHistory = ref(true)
 const historyHeading = ref(null)
 const historyRetry = ref(null)
 const busy = ref(false)
+const xValue = ref('')
+const xField = ref(null)
+const xInvalid = ref(false)
+const angle = ref('deg')
 let restored
 const example = String.raw`(3+5)\times 2`
 const symbols = [
   ['+', '+', 'Somar'], ['−', '-', 'Subtrair'], ['×', '\\times', 'Multiplicar'], ['÷', '\\div', 'Dividir'],
   ['( )', '\\left(#0\\right)', 'Inserir parênteses'], ['xⁿ', '#@^{#?}', 'Inserir potência'], ['a⁄b', '\\frac{#@}{#?}', 'Inserir fração'],
+  ['sen', '\\sin\\left(#0\\right)', 'Inserir seno'], ['cos', '\\cos\\left(#0\\right)', 'Inserir cosseno'],
+  ['tan', '\\tan\\left(#0\\right)', 'Inserir tangente'], ['π', '\\pi', 'Inserir pi'], ['x', 'x', 'Inserir x'],
 ]
+
+// Keep the approximation sign attached to its number when the result wraps.
+const shown = result => result.replace('≈ ', '≈\u00a0')
 
 function insert(latex) {
   editor.value.insert(latex, { focus: true })
@@ -101,6 +110,8 @@ function reuse(item) {
   active.value = item
   clearError()
   editor.value.value = savedLatex(item)
+  xValue.value = item.x ?? ''
+  angle.value = item.angle ?? 'deg'
   restored = { expression: item.expression, latex: editor.value.value }
   focusEditor()
 }
@@ -115,10 +126,16 @@ function focusEditor() {
 function clearError() {
   error.value = ''
   fieldInvalid.value = false
+  xInvalid.value = false
 }
 
 function rejectExpression(message) {
   error.value = message
+  if (/valor de x/.test(message)) {
+    xInvalid.value = true
+    xField.value.focus()
+    return
+  }
   fieldInvalid.value = true
   focusEditor()
 }
@@ -144,7 +161,7 @@ async function solve() {
     const response = await fetch('/api/calculations', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ expression, latex }),
+      body: JSON.stringify({ expression, latex, x: xValue.value.trim() || null, angle: angle.value }),
     })
     if (response.status === 422) {
       const { detail } = await response.json()
@@ -153,6 +170,9 @@ async function solve() {
     }
     if (!response.ok) throw new Error()
     select(await response.json())
+    // On narrow screens the button sits below the result, so bring the resolution into view.
+    await nextTick()
+    resolutionHeading.value.scrollIntoView({ block: 'nearest', inline: 'nearest' })
     await loadHistory()
   } catch {
     error.value = 'Não foi possível calcular. Selecione Calcular para tentar de novo.'
@@ -225,6 +245,24 @@ onMounted(loadHistory)
           </button>
         </div>
 
+        <div class="options">
+          <div class="option">
+            <label for="x-value">Valor de x</label>
+            <input
+              id="x-value" ref="xField" v-model="xValue" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"
+              :aria-invalid="xInvalid" :aria-describedby="xInvalid ? 'x-help expression-error' : 'x-help'" @input="clearError"
+            >
+            <p id="x-help" class="field-help">Só é preciso quando a conta usa x</p>
+          </div>
+          <fieldset class="option">
+            <legend>Ângulos em</legend>
+            <div class="choices">
+              <label><input v-model="angle" type="radio" name="angle" value="deg"> Graus</label>
+              <label><input v-model="angle" type="radio" name="angle" value="rad"> Radianos</label>
+            </div>
+          </fieldset>
+        </div>
+
         <p id="expression-error" class="feedback" :class="{ error }" role="alert">{{ error }}</p>
         <div class="actions">
           <button class="primary" type="submit" :aria-disabled="busy">{{ busy ? 'Calculando…' : 'Calcular' }}</button>
@@ -238,7 +276,7 @@ onMounted(loadHistory)
           <Transition name="result" mode="out-in" appear>
             <div :key="active.id" class="answer">
               <span>Resultado</span>
-              <output aria-live="off" data-testid="result">{{ active.result }}</output>
+              <output aria-live="off" data-testid="result">{{ shown(active.result) }}</output>
             </div>
           </Transition>
           <ol v-if="active.steps.length" class="steps">
@@ -264,7 +302,7 @@ onMounted(loadHistory)
         <li v-for="item in history" :key="item.id">
           <button class="history-entry" type="button" :aria-pressed="active?.id === item.id" @click="openHistoryItem(item)">
             <span>{{ item.expression.replaceAll('*', '×').replaceAll('/', '÷') }}</span>
-            <strong>{{ item.result }}</strong>
+            <strong>{{ shown(item.result) }}</strong>
           </button>
           <button class="example history-reuse" type="button" :disabled="busy"
             :aria-label="'Usar no editor: ' + item.expression" @click="reuse(item)">Usar no editor</button>

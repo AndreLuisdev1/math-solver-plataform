@@ -15,7 +15,7 @@ test('rejeita notação incompleta, desconhecida ou longa demais', () => {
   assert.throws(() => toExpression(String.raw`\frac{1}{}`), /Complete a fração ou a potência/)
   assert.throws(() => toExpression('2^{'), /Complete a fração ou a potência/)
   assert.throws(() => toExpression(String.raw`\sqrt{4}`), /Use números, parênteses, frações/)
-  assert.throws(() => toExpression('x+1'), /Use números, parênteses, frações/)
+  assert.throws(() => toExpression('y+1'), /Use números, parênteses, frações/)
   assert.throws(() => toExpression('1}'), /Confira os agrupamentos/)
   assert.throws(() => toExpression('1'.repeat(1025)), /longa demais/)
 })
@@ -40,4 +40,31 @@ test('usa o LaTeX salvo só quando ele corresponde à expressão', () => {
   assert.equal(savedLatex({ expression: '(3+5)*3', latex: String.raw`(3+5)\times 2` }), String.raw`(3+5)\times 3`)
   assert.equal(savedLatex({ expression: '2^(3)', latex: String.raw`\sqrt{8}` }), '2^{3}')
   assert.equal(savedLatex({ expression: '2+3', latex: null }), '2+3')
+})
+
+test('converte x, π e as funções trigonométricas', () => {
+  assert.equal(toExpression(String.raw`\sin\left(30\right)+\frac{1}{2}`), 'sen(30)+((1)/(2))')
+  assert.equal(toExpression(String.raw`\cos(60)\times 2`), 'cos(60)*2')
+  assert.equal(toExpression(String.raw`\tan\left(45\right)`), 'tan(45)')
+  assert.equal(toExpression(String.raw`2\times \pi`), '2*π')
+  assert.equal(toExpression(String.raw`x^{2}+1`), 'x^(2)+1')
+  assert.equal(toExpression(String.raw`\sin\left(x\right)`), 'sen(x)')
+})
+
+test('reconstrói x, π e funções de contas antigas', () => {
+  assert.equal(toEditorLatex('sen(30)+1'), String.raw`\sin(30)+1`)
+  assert.equal(toEditorLatex('2*π'), String.raw`2\times \pi`)
+  assert.equal(toEditorLatex('cos(x)^2'), String.raw`\cos(x)^{2}`)
+  assert.equal(toEditorLatex('2^sen(30)'), String.raw`2^{\sin(30)}`)
+  assert.equal(toEditorLatex('2^π'), String.raw`2^{\pi}`)
+  assert.equal(toExpression(toEditorLatex('2^sen(30)')), '2^(sen(30))')
+  for (const expression of ['sen(30)+1/2', 'cos(x)^(2)', '2*π', 'tan(45)', 'sen(2*x)', 'x*x']) {
+    assert.equal(toExpression(toEditorLatex(expression)), expression)
+  }
+})
+
+test('mantém o LaTeX salvo com funções quando ele corresponde à expressão', () => {
+  const latex = String.raw`\sin\left(30\right)`
+  assert.equal(savedLatex({ expression: 'sen(30)', latex }), latex)
+  assert.equal(savedLatex({ expression: 'sen(30)', latex: null }), String.raw`\sin(30)`)
 })

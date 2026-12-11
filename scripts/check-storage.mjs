@@ -54,10 +54,19 @@ assert.equal(savedEquation.kind, 'equation')
 assert.equal(savedEquation.x, null)
 assert.equal(savedEquation.steps[1].equation, 'Δ = (-5)² − 4 × 1 × 6 = 1')
 
+const system = await send('x+y=5; x-y=1')
+assert.equal(system.status, 201)
+const savedSystem = await system.json()
+assert.equal(savedSystem.result, 'x = 3 e y = 2')
+assert.equal(savedSystem.kind, 'system')
+assert.equal(savedSystem.expression, 'x+y=5; x-y=1')
+assert.equal(savedSystem.steps[0].equation, 'x = 5 − y')
+
 const history = await readHistory()
-assert.deepEqual(history[0], savedEquation)
-assert.deepEqual(history[1], savedWithX)
-assert.deepEqual(history[2], saved)
+assert.deepEqual(history[0], savedSystem)
+assert.deepEqual(history[1], savedEquation)
+assert.deepEqual(history[2], savedWithX)
+assert.deepEqual(history[3], saved)
 const legacy = history.find(item => item.id === legacyId)
 assert.equal(legacy.latex, null)
 assert.equal(legacy.x, null)
@@ -71,6 +80,9 @@ for (const [invalid, detail] of [
   ['tan(90)', 'A tangente não existe para este ângulo.'],
   ['x^4=16', 'Só resolvemos equações até o 3º grau.'],
   ['2=3', 'Inclua x na equação para encontrar a solução.'],
+  ['x+y=5;', 'Escreva duas equações separadas por ponto e vírgula.'],
+  ['x+y=5; x=1; y=2', 'Escreva duas equações separadas por ponto e vírgula.'],
+  ['x^2+y=5; x-y=1', 'Só resolvemos sistemas de equações de 1º grau, sem potências nem produtos entre x e y.'],
   ['1'.repeat(161), 'string_too_long'],
 ]) {
   const rejected = await send(invalid)
@@ -98,4 +110,5 @@ const recovered = await readHistory()
 assert.deepEqual(recovered.find(item => item.id === saved.id), saved)
 assert.deepEqual(recovered.find(item => item.id === savedWithX.id), savedWithX)
 assert.deepEqual(recovered.find(item => item.id === savedEquation.id), savedEquation)
+assert.deepEqual(recovered.find(item => item.id === savedSystem.id), savedSystem)
 console.log('O histórico e os passos sobreviveram à recriação dos serviços.')

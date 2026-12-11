@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 from engine import CalculationError, calculate
 from equations import solve_equation
 from plots import build_plot
+from systems import solve_system
 
 
 def connect():
@@ -75,7 +76,7 @@ class Calculation(BaseModel):
     latex: str | None = None
     x: str | None = None
     angle: Literal["deg", "rad"] | None = None
-    kind: Literal["calculation", "equation"] | None = None
+    kind: Literal["calculation", "equation", "system"] | None = None
 
 
 class PlotInput(BaseModel):
@@ -109,7 +110,9 @@ def health():
 @app.post("/api/calculations", status_code=201, response_model=Calculation, response_model_exclude_unset=True)
 def create_calculation(request: CalculationInput):
     try:
-        if "=" in request.expression:
+        if ";" in request.expression:
+            item = solve_system(request.expression)
+        elif "=" in request.expression:
             item = solve_equation(request.expression)
         else:
             item = calculate(request.expression, request.x, request.angle)

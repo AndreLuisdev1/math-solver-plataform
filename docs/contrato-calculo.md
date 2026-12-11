@@ -28,6 +28,26 @@ As equações aceitam números, `x`, parênteses, as quatro operações e potên
 | x no denominador, como 1/x = 2 | HTTP 422 com a mensagem “Não dividimos por expressões com x.” |
 | sen, cos, tan ou π | HTTP 422 com a mensagem “Equações ainda não aceitam sen, cos, tan nem π.” |
 
+## Sistemas de equações
+
+Duas equações lineares em `x` e `y`, separadas por ponto e vírgula, formam um sistema. O mesmo POST /api/calculations resolve o sistema e a resposta traz `kind` igual a `system`. O campo `expression` guarda as duas equações separadas por `; ` e `result` traz `x = 3 e y = 2`, `Sem solução` ou `Infinitas soluções`. O limite de 160 caracteres vale para o sistema inteiro, e os campos `x` e `angle` da requisição são ignorados.
+
+Cada equação aceita números, `x`, `y`, parênteses, as quatro operações e o produto implícito (`2x`, `3(x+1)`), com termos dos dois lados do igual. Potências só valem com constantes ou com expoente 0 ou 1. O motor escolhe o caminho: se uma equação tem uma só incógnita, resolve essa e leva o valor à outra; se algum coeficiente é 1 ou −1, isola essa incógnita e substitui na outra equação; nos demais casos multiplica as equações para igualar os coeficientes de x e as soma ou subtrai. Quando as retas se cruzam, a solução é exata e conferida nas duas equações originais. Retas paralelas dão `Sem solução` e retas iguais dão `Infinitas soluções`, com a explicação no último passo.
+
+| No editor (uma equação por campo) | Texto para a API | Resultado | Caminho |
+|---|---|---|---|
+| x + y = 5 e x − y = 1 | x+y=5; x-y=1 | x = 3 e y = 2 | substituição: x = 5 − y → y = 2 → x = 3 |
+| 2x + 3y = 13 e 3x − 2y = 0 | 2x+3y=13; 3x-2y=0 | x = 2 e y = 3 | eliminação: 13y = 39 → y = 3 → x = 2 |
+| x + y = 1 e x + y = 2 | x+y=1; x+y=2 | Sem solução | 0 ≠ 1 |
+| 2x + 2y = 2 e x + y = 1 | 2x+2y=2; x+y=1 | Infinitas soluções | 0 = 0 |
+
+| Entrada ou limite | Comportamento esperado |
+|---|---|
+| Uma equação só, três equações ou uma delas vazia | HTTP 422 com a mensagem “Escreva duas equações separadas por ponto e vírgula.” |
+| Sistema sem x ou sem y | HTTP 422 com a mensagem “Use x e y no sistema para encontrar a solução.” |
+| x², x·y ou x no denominador | HTTP 422 com a mensagem “Só resolvemos sistemas de equações de 1º grau, sem potências nem produtos entre x e y.” ou “Não dividimos por expressões com x ou y.” |
+| sen, cos, tan ou π | HTTP 422 com a mensagem “Sistemas ainda não aceitam sen, cos, tan nem π.” |
+
 ## Gráficos
 
 O botão **Traçar gráfico** envia o texto do editor a POST /api/plots junto da janela visível: `x_min`, `x_max`, `y_min` e `y_max`. A API é só de cálculo: não grava nada e não cria registro no histórico. O frontend desenha as curvas em SVG e pede os pontos de novo quando a pessoa arrasta, aproxima ou afasta o gráfico.

@@ -11,7 +11,7 @@ Medição de 7 de dezembro de 2026 no computador de demonstração, com Intel Co
 | Toque e movimento reduzido | O Chromium emulou toque e executou toques nos botões e um gesto horizontal na bancada, em tema claro e escuro. Com movimento reduzido, a troca de painel é imediata. |
 | Largura e zoom | Em 320 px, a margem é de 16 px e a largura da página permanece em 320 px. O resultado de 96 dígitos de 9 elevado a 100 quebra dentro do painel. No zoom de 200% do Chromium, a área útil mediu 344 px e a calculadora resolveu o exemplo sem rolagem horizontal na página. |
 | Contraste | O gerador aprovou 43 pares de contraste por tema. As capturas mostram o contorno de foco e a mensagem de divisão por zero no desktop e o resultado longo no celular. |
-| Leitor de tela | A árvore de acessibilidade do Chromium expôs os nomes dos controles, o alerta e a atualização “Resultado: 16”. O NVDA 2026.3.2 em modo portátil identificou “Expressão matemática” como campo de edição. A leitura dos anúncios de erro, sucesso e histórico pelo leitor continua pendente. O controle nativo de janela ficou indisponível para completar o percurso em primeiro plano. [Versão do NVDA usada no ensaio](https://www.nvaccess.org/post/nvda-2026-3-2/) |
+| Leitor de tela | A árvore de acessibilidade do Chromium expôs os nomes dos controles, o alerta e a atualização “Resultado: 16”. A conferência da fala em um leitor de tela real ficou fora do escopo da v1. |
 
 Foram executados sete testes do motor, 13 testes no Playwright e uma verificação de persistência que recriou os serviços e recuperou a conta salva. As capturas estão na pasta [capturas](capturas).
 

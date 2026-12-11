@@ -6,22 +6,9 @@ Calculadora local em português para escrever fórmulas, entender a ordem das op
 
 [Desktop claro](docs/capturas/v1-desktop-claro.png) · [Celular claro](docs/capturas/v1-celular-claro.png) · [Celular escuro](docs/capturas/v1-celular-escuro.png)
 
-## Rodar com o pacote Docker
-
-Use Docker com Compose e contêineres Linux em uma máquina x86-64. Entre no GitHub, abra uma execução bem-sucedida da branch `main` e baixe o artefato **math-solver-local-linux-amd64**. O GitHub guarda esses artefatos por 14 dias. [Execuções do CI na main](https://github.com/AndreLuisdev1/math-solver-plataform/actions/workflows/ci.yml?query=branch%3Amain)
-
-Descompacte o arquivo e execute na pasta que contém `compose.yaml` e `imagens.tar.gz`.
-
-~~~sh
-docker image load -i imagens.tar.gz
-docker compose up --no-build --pull never -d --wait
-~~~
-
-Abra http://localhost:8085. Com o pacote baixado e o Docker em execução, esses comandos usam as imagens do arquivo e funcionam offline. Para encerrar, use `docker compose down`. O volume `history` preserva as contas quando os serviços são recriados.
-
 ## Rodar a partir do código
 
-Com Docker e Compose em execução e acesso à internet para o primeiro build, clone o projeto e suba os serviços.
+Você precisa ter o Docker com Compose instalado e em execução, além de acesso à internet no primeiro build. Clone o projeto e suba os serviços.
 
 ~~~sh
 git clone https://github.com/AndreLuisdev1/math-solver-plataform.git
@@ -68,21 +55,11 @@ Com a aplicação em execução, o Playwright usa Chromium e um único trabalhad
 
 Quando o CLI do Graphify estiver disponível, execute `graphify extract . --code-only` na raiz com `GRAPHIFY_BACKEND=none`. A saída local fica em `graphify-out/`.
 
-## Integração e entrega contínuas
+## Integração contínua
 
 O GitHub Actions executa `verificar` e `banco` em pull requests para a `main` e em pushes na `main` e em branches `feat/`. O primeiro job procura segredos, audita dependências, constrói a aplicação e executa os testes de cálculo e navegador. O segundo confirma a persistência ao recriar os serviços. [Workflow de CI](.github/workflows/ci.yml)
 
-Na `main`, o job `entregar` empacota o Compose e as três imagens para uso local. O relatório da fase anterior registra as medições no computador de demonstração e a validação de fala ainda pendente no leitor de tela. [Validação de usabilidade e desempenho](docs/validacao-fase-4.md)
-
-### Ensaio da entrega
-
-Usei o artefato da execução da `main` no commit `c1bf5e4`. O pacote rodou em uma pasta com os arquivos extraídos e um volume novo. O Chromium aceitou apenas requisições ao localhost durante a demonstração. Após recriar os contêineres, o histórico devolveu os dois registros com os mesmos resultados e passos. Em um ensaio separado, o HTML, a API e a consulta do histórico responderam dentro de uma rede interna do Docker, isolada da rede externa. [Execução com verificar, banco e entregar aprovados](https://github.com/AndreLuisdev1/math-solver-plataform/actions/runs/47910376108)
-
-SHA-256 de `imagens.tar.gz` no ensaio
-
-```text
-394d8700918c89392215ce3340a437c0f4054935da07c813f9ed03ca371412b7
-```
+O relatório da fase de usabilidade registra as verificações de teclado, toque e contraste e as medições no computador de demonstração. [Validação de usabilidade e desempenho](docs/validacao-fase-4.md)
 
 ## Revisão visual e mapa
 

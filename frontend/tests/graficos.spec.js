@@ -2,11 +2,6 @@ import { expect, test } from '@playwright/test'
 
 async function fill(page, latex) {
   await page.waitForFunction(() => customElements.get('math-field'))
-  const expressionPanel = page.getByRole('group', { name: 'Painéis da calculadora' }).getByRole('button', { name: 'Expressão' })
-  if (await expressionPanel.isVisible()) {
-    await expressionPanel.click()
-    await expect(expressionPanel).toHaveAttribute('aria-pressed', 'true')
-  }
   await page.locator('math-field').evaluate((element, value) => { element.value = value }, latex)
 }
 
@@ -38,7 +33,7 @@ test('draws a parabola that crosses the axis where the equation has its solution
   expect(await page.getByTestId('graph-curve').getAttribute('d')).toMatch(/^M[\d.\-]+ [\d.\-]+L/)
 
   await fill(page, 'x^2-5x+6=0')
-  await page.getByRole('button', { name: 'Calcular', exact: true }).click()
+  await page.getByRole('button', { name: 'Resolver na lousa', exact: true }).click()
   await expect(page.getByTestId('result')).toHaveText('x = 2 ou x = 3')
 })
 

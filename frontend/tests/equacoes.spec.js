@@ -2,13 +2,8 @@ import { expect, test } from '@playwright/test'
 
 async function enter(page, latex) {
   await page.waitForFunction(() => customElements.get('math-field'))
-  const expressionPanel = page.getByRole('group', { name: 'Painéis da calculadora' }).getByRole('button', { name: 'Expressão' })
-  if (await expressionPanel.isVisible()) {
-    await expressionPanel.click()
-    await expect(expressionPanel).toHaveAttribute('aria-pressed', 'true')
-  }
   await page.locator('math-field').evaluate((element, value) => { element.value = value }, latex)
-  await page.getByRole('button', { name: 'Calcular', exact: true }).click()
+  await page.getByRole('button', { name: 'Resolver na lousa', exact: true }).click()
 }
 
 const announcement = page => page.locator('p.visually-hidden[role="status"]')
@@ -79,7 +74,7 @@ test('reuses a saved equation in the editor', async ({ page }) => {
   await page.getByRole('button', { name: 'Usar no editor: 3(x+1)=2x+7' }).first().click()
   await expect(page.locator('math-field')).toBeFocused()
   await expect.poll(() => page.locator('math-field').evaluate(element => element.value)).toContain('=')
-  await page.getByRole('button', { name: 'Calcular', exact: true }).click()
+  await page.getByRole('button', { name: 'Resolver na lousa', exact: true }).click()
   await expect(page.getByTestId('result')).toHaveText('x = 4')
 })
 
@@ -105,7 +100,7 @@ test('keeps a long cubic resolution inside a 320 px page', async ({ page }) => {
   await page.goto('/')
   await enter(page, 'x^3-6x^2+11x-6=0')
   await expect(page.getByTestId('result')).toHaveText('x = 1 ou x = 2 ou x = 3')
-  await expect(page.getByTestId('result')).toBeInViewport()
+  await expect(page.getByRole('heading', { name: 'Lousa' })).toBeInViewport()
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
 })
 
@@ -114,6 +109,6 @@ test('keeps a long quadratic resolution inside a 320 px page', async ({ page }) 
   await page.goto('/')
   await enter(page, 'x^2-5x+6=0')
   await expect(page.getByTestId('result')).toHaveText('x = 2 ou x = 3')
-  await expect(page.getByTestId('result')).toBeInViewport()
+  await expect(page.getByRole('heading', { name: 'Lousa' })).toBeInViewport()
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
 })

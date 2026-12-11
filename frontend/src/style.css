@@ -121,23 +121,20 @@ a { color: var(--link-fg); text-underline-offset: .2em; }
 .theme-picker button[aria-pressed="true"] { color: var(--switch-active-fg); }
 .theme-picker svg { display: block; width: var(--p-space-20); height: var(--p-space-20); }
 
-/* A sala de aula: parede com linhas, piso de madeira e o professor de pé no piso. */
-.intro {
+/* A sala de aula: parede com linhas, piso de madeira, a lousa e o professor de pé no piso. */
+.classroom {
   --floor-height: var(--p-space-40);
   position: relative;
   isolation: isolate;
-  display: grid;
-  min-block-size: 16rem;
-  align-items: start;
   overflow: hidden;
   margin-block: var(--p-space-24) var(--p-space-16);
-  padding: var(--p-space-20) var(--p-space-20) calc(var(--floor-height) + var(--p-space-20));
+  padding: var(--p-space-20) var(--p-space-16) var(--floor-height);
   border-radius: var(--card-radius);
   background: linear-gradient(var(--classroom-wall-line) 1px, transparent 1px) 0 0 / 100% var(--p-space-72), var(--classroom-wall);
   color: var(--classroom-fg);
 }
 
-.intro::after {
+.classroom::after {
   content: "";
   position: absolute;
   z-index: 0;
@@ -146,15 +143,33 @@ a { color: var(--link-fg); text-underline-offset: .2em; }
   background: repeating-linear-gradient(90deg, transparent 0 7.375rem, var(--classroom-floor-line) 7.375rem 7.5rem), var(--classroom-floor);
 }
 
-.intro-copy { position: relative; z-index: 2; max-inline-size: calc(100% - 6.5rem); }
+.classroom-copy, .classroom-stage { position: relative; z-index: 1; }
+.classroom-copy { margin-block-end: var(--p-space-20); }
+
+.classroom-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6rem;
+  grid-template-areas: "board board" "controls teacher";
+  column-gap: var(--p-space-12);
+  align-items: end;
+}
+
+.lesson-controls {
+  grid-area: controls;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--p-space-8);
+  min-block-size: calc(var(--control-target) + 2 * var(--p-space-16));
+  padding-block: var(--p-space-16);
+}
 
 .teacher {
-  position: absolute;
-  z-index: 1;
-  inset-inline-end: var(--p-space-4);
-  inset-block-end: var(--p-space-12);
-  block-size: 12.5rem;
+  grid-area: teacher;
+  position: relative;
+  block-size: 9rem;
   aspect-ratio: 2 / 3;
+  margin-block: var(--p-space-16) calc(var(--floor-height) * -.6);
   pointer-events: none;
 }
 
@@ -179,6 +194,66 @@ a { color: var(--link-fg); text-underline-offset: .2em; }
 .teacher[data-state="ready"] .teacher-canvas { opacity: 1; }
 .teacher[data-state="ready"] .teacher-still { opacity: 0; }
 
+/* A lousa: o texto é HTML, com a fonte de giz e o filtro SVG de grão. */
+.board {
+  grid-area: board;
+  position: relative;
+  min-width: 0;
+  min-block-size: 14rem;
+  padding: var(--p-space-16) var(--p-space-16) var(--p-space-20);
+  border: var(--p-space-8) solid var(--board-frame);
+  border-radius: var(--radius-control);
+  background: radial-gradient(ellipse at 30% 15%, rgb(255 255 255 / .06), transparent 60%), var(--board-bg);
+  color: var(--chalk-fg);
+  box-shadow: var(--card-shadow);
+}
+
+.chalk-filter { position: absolute; inline-size: 0; block-size: 0; }
+.board h2 { margin-block-end: var(--p-space-8); font-size: var(--text-small); color: var(--chalk-muted); }
+.board .empty { margin: 0; color: var(--chalk-muted); }
+
+.problem {
+  display: inline-grid;
+  margin: 0 0 var(--p-space-16);
+  padding-block-end: var(--p-space-4);
+  border-block-end: 2px solid var(--chalk-muted);
+  font: 600 clamp(1.5rem, 4vw, 2.125rem)/1.2 var(--font-chalk);
+  overflow-wrap: anywhere;
+}
+
+.problem, .steps strong, .answer output { filter: url(#giz); }
+
+.steps { display: grid; gap: var(--p-space-12); margin: 0; padding-inline-start: var(--p-space-24); }
+.steps li { overflow-wrap: anywhere; }
+.steps li::marker { color: var(--chalk-muted); font-family: var(--font-chalk); }
+.steps span { display: block; color: var(--chalk-muted); font-size: var(--text-small); }
+.steps strong {
+  display: inline-block;
+  font: 500 clamp(1.25rem, 3.2vw, 1.625rem)/1.3 var(--font-chalk);
+  font-variant-numeric: tabular-nums;
+}
+.steps p { margin: var(--p-space-4) 0 0; color: var(--chalk-muted); font-size: var(--text-small); }
+.steps [data-step="waiting"] { opacity: 0; }
+
+.answer {
+  display: inline-grid;
+  gap: var(--p-space-4);
+  margin-block-start: var(--p-space-20);
+  padding: var(--p-space-8) var(--p-space-16);
+  border: 3px solid var(--chalk-answer);
+  border-radius: var(--radius-control);
+  color: var(--chalk-answer);
+  transform: rotate(-2deg);
+}
+
+.answer span { font-size: var(--text-small); }
+.answer[data-shown="false"] { opacity: 0; }
+output {
+  font: 600 clamp(1.5rem, 4vw, 2.125rem)/1.2 var(--font-chalk);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
 h1 {
   font: var(--weight-title) clamp(var(--text-display-min), 6vw, var(--text-display-max))/var(--leading-title) var(--font-display);
   margin: 0;
@@ -187,46 +262,12 @@ h1 {
   overflow-wrap: anywhere;
 }
 
-.intro p { margin: var(--p-space-12) 0 0; max-inline-size: 32ch; color: var(--classroom-caption); }
+.classroom-copy p { margin: var(--p-space-12) 0 0; max-inline-size: 32ch; color: var(--classroom-caption); }
 
-.panel-nav {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--p-space-4);
-  margin-block-end: var(--p-space-8);
-  padding: var(--p-space-4);
-  border: 1px solid var(--field-border);
-  border-radius: var(--radius-control);
-  background: var(--switch-track);
-}
+.desk { display: grid; gap: var(--stack-gap); }
+.notebook { border-block-start: var(--p-space-8) solid var(--desk-edge); }
 
-.panel-nav button {
-  min-height: var(--control-target);
-  padding: var(--p-space-4) var(--p-space-8);
-  border: 0;
-  border-radius: var(--radius-mark);
-  background: transparent;
-  color: var(--switch-fg);
-}
-
-.panel-nav button[aria-pressed="true"] {
-  background: var(--nav-active-bg);
-  color: var(--nav-active-fg);
-  font-weight: var(--weight-label);
-}
-.workbench {
-  position: relative;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 100%;
-  align-items: stretch;
-  gap: var(--stack-gap);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  overscroll-behavior-x: contain;
-}
-
-.workbench > .panel { min-block-size: 20rem; scroll-snap-align: start; }
+.panel { min-block-size: 20rem; scroll-snap-align: start; }
 
 .panel {
   min-width: 0;
@@ -375,29 +416,7 @@ math-field[aria-invalid="true"] { border-color: var(--field-invalid); }
   cursor: wait;
 }
 
-.resolution { min-height: 10.25rem; }
-.answer {
-  display: grid;
-  gap: var(--p-space-4);
-  padding: var(--p-space-16);
-  border-radius: var(--radius-control);
-  background: var(--result-bg);
-  color: var(--result-fg);
-}
-
-.answer span, .steps span { font-size: var(--text-small); }
-output {
-  font: var(--weight-title) var(--text-result)/var(--leading-title) var(--font-display);
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-
-.steps { margin: var(--p-space-12) 0 0; padding-inline-start: var(--p-space-24); }
-.steps li { padding-block: var(--p-space-8); border-bottom: 1px solid var(--color-line); overflow-wrap: anywhere; }
-.steps li:last-child { border-bottom: 0; }
-.steps span { display: block; color: var(--color-muted); margin-bottom: var(--p-space-4); }
-.steps p { margin: var(--p-space-4) 0 0; color: var(--color-muted); font-size: var(--text-small); }
-.steps strong, .history strong { font-weight: var(--weight-label); font-variant-numeric: tabular-nums; }
+.history strong { font-weight: var(--weight-label); font-variant-numeric: tabular-nums; }
 .error {
   background: var(--alert-bg);
   color: var(--alert-fg);
@@ -407,7 +426,6 @@ output {
 .feedback:empty { margin: 0; }
 
 .history-error { color: var(--alert-fg); }
-.history { margin-top: var(--section-gap); }
 .history h2 { margin-bottom: var(--p-space-8); }
 .history-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-line); }
 .history li {
@@ -449,33 +467,30 @@ output {
 
 @media (min-width: 43rem) {
   .workspace { --page-gutter: var(--p-space-24); }
-  .intro {
-    min-block-size: 21rem;
-    align-items: center;
-    margin-block: var(--p-space-32) var(--p-space-24);
-    padding: var(--p-space-40) var(--p-space-40) calc(var(--floor-height) + var(--p-space-40));
+  .classroom { margin-block: var(--p-space-32) var(--p-space-24); padding: var(--p-space-32) var(--p-space-40) var(--floor-height); }
+  .classroom-stage {
+    grid-template-columns: minmax(0, 1fr) 12rem;
+    grid-template-areas: "board teacher" "controls teacher";
+    column-gap: var(--p-space-32);
   }
-  .intro-copy { max-inline-size: 54%; }
-  .teacher { inset-inline-end: 12%; inset-block-end: var(--p-space-16); block-size: 18rem; }
-  .panel-nav { display: none; }
+  .teacher { block-size: 18rem; }
+  .board { min-block-size: 20rem; padding: var(--p-space-24) var(--p-space-32) var(--p-space-28); border-width: var(--p-space-12); }
   .panel { padding: var(--p-space-24); }
-  .workbench { grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; scroll-snap-type: none; }
+  .desk { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
 }
 
 @media (forced-colors: active) {
-  .theme-picker button[aria-pressed="true"], .panel-nav button[aria-pressed="true"] {
-    border: 2px solid Highlight;
-  }
+  .theme-picker button[aria-pressed="true"] { border: 2px solid Highlight; }
+  .problem, .steps strong, .answer output { filter: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .teacher-still, .teacher-canvas { transition: opacity var(--motion-entrance) var(--motion-ease); }
-  .result-enter-active {
-    transition: opacity var(--motion-standard) var(--motion-ease),
-      transform var(--motion-standard) var(--motion-ease);
-  }
-
-  .result-enter-from {
-    opacity: .82;
-    transform: translateY(var(--p-space-4));
-  }
+  .steps [data-step="writing"] span { animation: chalk-appear var(--motion-standard) var(--motion-ease) both; }
+  .steps [data-step="writing"] strong { animation: chalk-write var(--write-time) linear both; }
+  .steps [data-step="writing"] p { animation: chalk-appear var(--motion-standard) var(--motion-ease) var(--write-time) both; }
+  .answer[data-shown="true"] { animation: chalk-stamp var(--motion-entrance) var(--motion-ease) both; }
 }
+
+@keyframes chalk-appear { from { opacity: 0; } }
+@keyframes chalk-write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes chalk-stamp { from { opacity: 0; transform: rotate(-2deg) scale(1.15); } }

@@ -199,6 +199,7 @@
   --classroom-floor-line: var(--color-floor-line);
   --board-bg: var(--color-board);
   --board-frame: var(--color-board-frame);
+  --desk-edge: var(--color-board-frame);
   --chalk-fg: var(--color-chalk);
   --chalk-muted: var(--color-chalk-soft);
   --chalk-answer: var(--color-chalk-accent);

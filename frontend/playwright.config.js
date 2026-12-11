@@ -7,5 +7,7 @@ export default defineConfig({
     ...devices['Desktop Chrome'],
     baseURL: process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:8085',
     trace: 'retain-on-failure',
+    // Os testes de conteúdo leem a lousa pronta. A escrita animada tem a própria suíte, em lousa.spec.js.
+    reducedMotion: 'reduce',
   },
 })

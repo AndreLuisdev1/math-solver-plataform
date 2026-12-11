@@ -25,15 +25,17 @@ Na v4, a calculadora vira uma sala de aula. Um professor 3D fica ao redor de uma
 
 **Aceite.** Você aprova a paleta, a composição e o personagem. O `build-brand --check` passa com os pares novos da lousa. O DESIGN.md descreve a sala, o professor, o movimento reduzido e o novo papel do painel de resolução.
 
-## Fase 15 · Cena 3D e professor parado — em revisão
+## Fase 15 · Cena 3D e professor parado — concluída
 
-A abertura virou a sala, com o professor de pé no piso. O modelo tem 6.634 triângulos e seis animações e pesa 500 KB (281 KB com gzip). O three.js vem num pedaço separado de 165 KB com gzip. Em `127.0.0.1`, a mediana do primeiro conteúdo pintado ficou em 200 ms em 10 visitas, e a cena fica pronta em 690 ms. Os detalhes estão na seção Cena 3D do [DESIGN.md](../DESIGN.md).
+[PR #23](https://github.com/AndreLuisdev1/math-solver-plataform/pull/23). A abertura virou a sala, com o professor de pé no piso. O modelo tem 6.634 triângulos e seis animações e pesa 500 KB (281 KB com gzip). O three.js vem num pedaço separado de 165 KB com gzip. Em `127.0.0.1`, a mediana do primeiro conteúdo pintado ficou em 200 ms em 10 visitas, e a cena fica pronta em 690 ms. Os detalhes estão na seção Cena 3D do [DESIGN.md](../DESIGN.md).
 
 **Entrega.** Componente Vue com o three.js carregado sob demanda: sala, luz, câmera e o professor na animação parada. O `.glb` é comprimido no build, com o tamanho registrado. A imagem parada do professor é gerada a partir do modelo. A cena para de renderizar fora da tela e com a aba oculta, e a alternativa sem WebGL e com movimento reduzido funciona.
 
 **Aceite.** A página abre com a mesma estrutura de antes e o professor aparece depois, sem deslocar o layout. O Playwright confirma o caminho com WebGL e o caminho com movimento reduzido. A medição de abertura respeita o limite de 300 ms. Todos os testes atuais continuam passando.
 
-## Fase 16 · A lousa e a escrita a giz
+## Fase 16 · A lousa e a escrita a giz — em revisão
+
+A lousa entrou na sala no lugar do painel de resolução, e o editor e o histórico foram para a mesa abaixo dela, com os nomes da maquete: Caderno, **Resolver na lousa** e Diário de aulas. A navegação entre os painéis no celular saiu. Os testes de conteúdo do Playwright rodam com movimento reduzido e leem a lousa pronta. A escrita animada tem a própria suíte, em `lousa.spec.js`. Os detalhes estão na seção Lousa do [DESIGN.md](../DESIGN.md).
 
 **Entrega.** A resolução vira a lousa: cada passo da API é escrito a giz em sequência, com a regra, a igualdade e a justificativa. A resposta final fica destacada na lousa. Equações, sistemas e contas usam o mesmo componente. Com movimento reduzido, tudo aparece de uma vez.
 

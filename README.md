@@ -31,7 +31,7 @@ Abra http://localhost:8085. Se a porta estiver ocupada, defina `APP_PORT=8086` e
 
 - **Vue e MathLive** cuidam da edição visual. O frontend transforma a notação do editor em texto aritmético e envia a expressão à API. [Conversão de notação](frontend/src/notation.js)
 - **FastAPI e Python** validam os símbolos e aplicam uma gramática explícita. O motor usa `Fraction` para calcular exatamente e gera os passos e as justificativas a partir das operações. [Motor matemático](backend/engine.py)
-- **Equações e gráficos** têm módulos próprios. O solucionador lê os dois lados como polinômios de até 2º grau e escreve o caminho até a solução. [Equações](backend/equations.py) O motor de gráficos avalia a função em 800 pontos da janela visível, quebra a linha nas assíntotas e procura as raízes. [Gráficos](backend/plots.py) O desenho é um SVG nativo do Vue. [Componente do gráfico](frontend/src/Graph.vue)
+- **Equações e gráficos** têm módulos próprios. O solucionador lê os dois lados como polinômios de até 3º grau e escreve o caminho até a solução. [Equações](backend/equations.py) O motor de gráficos avalia a função em 800 pontos da janela visível, quebra a linha nas assíntotas e procura as raízes. [Gráficos](backend/plots.py) O desenho é um SVG nativo do Vue. [Componente do gráfico](frontend/src/Graph.vue)
 - **PostgreSQL** guarda expressão, resultado e LaTeX para reedição. Os passos usam JSONB, e o volume Docker preserva o histórico. [API e persistência](backend/main.py)
 - **Nginx e Docker Compose** servem o frontend e encaminham as chamadas da API na mesma origem. O Compose publica a interface em `127.0.0.1`. [Serviços e rede](compose.yaml)
 
@@ -39,7 +39,7 @@ Abra http://localhost:8085. Se a porta estiver ocupada, defina `APP_PORT=8086` e
 
 A calculadora aceita as quatro operações, parênteses, frações, números negativos, decimais e potências inteiras de −100 a 100. Também aceita `x` (com o valor informado no campo ao lado do editor), `π`, `sen`, `cos` e `tan`, com ângulos em graus ou radianos. Valores que não são racionais, como sen 45° ou π, aparecem com 12 casas decimais e o sinal `≈`. A expressão aceita até 160 caracteres e o histórico exibe as 30 contas mais recentes. Resultados com decimais que terminam em até 18 casas usam vírgula. Nos demais casos, o motor preserva o valor em forma de fração.
 
-Uma expressão com sinal de igual vira uma equação: resolvemos as de 1º e 2º grau com passos, conferência da solução e os casos sem solução. O botão **Traçar gráfico** desenha `y = f(x)` ou uma equação, com as raízes marcadas, arrastar, aproximar e uma descrição em texto. Os ângulos do gráfico são em radianos e os gráficos não ficam no histórico. Equações de grau 3 ou maior, sistemas, equações com funções e sincronização entre dispositivos ainda não existem. [Notação, exemplos e erros](docs/contrato-calculo.md) · [Planejamento](PLANEJAMENTO.md)
+Uma expressão com sinal de igual vira uma equação: resolvemos as de 1º, 2º e 3º grau com passos, conferência da solução e os casos sem solução. O botão **Traçar gráfico** desenha `y = f(x)` ou uma equação, com as raízes marcadas, arrastar, aproximar e uma descrição em texto. Os ângulos do gráfico são em radianos e os gráficos não ficam no histórico. Equações de grau 4 ou maior, sistemas, equações com funções e sincronização entre dispositivos ainda não existem. [Notação, exemplos e erros](docs/contrato-calculo.md) · [Planejamento](PLANEJAMENTO.md)
 
 ## Testar
 

@@ -14,11 +14,13 @@ A v3 continua com o percurso **escrever → calcular → entender → retomar**.
 | Gráficos | `POST /api/plots` passa a aceitar um sistema e traça as duas retas, marcando a interseção. Para 3º grau, o gráfico atual já serve e as raízes batem com a resolução. | O gráfico confirma visualmente a solução, que é o objetivo da v2. |
 | Exatidão | `Fraction` em tudo. Só raízes irracionais de 3º grau são aproximadas, com 12 casas e `≈`. | Segue o contrato atual. |
 
-## Fase 10 · Equações de 3º grau
+## Fase 10 · Equações de 3º grau — concluída
+
+[PR #16](https://github.com/AndreLuisdev1/math-solver-plataform/pull/16)
 
 **Entrega.** Resolver `x³ − 6x² + 11x − 6 = 0` com passos em português: levar tudo para um lado, listar os candidatos a raiz racional, testar até achar uma, fatorar por Briot-Ruffini e resolver o quociente de 2º grau. Cobrir raiz dupla, raiz tripla, uma raiz real e três raízes reais. Sem raiz racional, calcular pelo método trigonométrico ou por Cardano e marcar com `≈`. Conferir cada solução substituindo na equação original. O histórico guarda `kind = equation` e **Usar no editor** funciona.
 
-**Aceite.** `x³ − 6x² + 11x − 6 = 0` dá `x = 1`, `x = 2` ou `x = 3`. `x³ − 8 = 0` dá `x = 2` com a nota de que as outras raízes não são reais. `x³ − 2 = 0` dá `x ≈ 1,259921049895`. `x³ = 0` dá `x = 0`. Termos fora do 3º grau, como `x⁴`, devolvem HTTP 422 com "Só resolvemos equações até o 3º grau.". Os testes do motor e do Playwright cobrem os casos e as equações de 1º e 2º grau continuam com os mesmos passos.
+**Aceite.** `x³ − 6x² + 11x − 6 = 0` dá `x = 1`, `x = 2` ou `x = 3`. `x³ − 8 = 0` dá `x = 2` com a nota de que as outras raízes não são reais. `x³ − 2 = 0` dá `x ≈ 1,259921049895`. `x³ = 0` dá `x = 0`. Termos fora do 3º grau, como `x⁴`, devolvem HTTP 422 com "Só resolvemos equações até o 3º grau.". Os testes do motor e do Playwright cobrem os casos e as equações de 1º e 2º grau continuam com os mesmos passos. Raízes aproximadas não são conferidas por substituição, como já era no 2º grau.
 
 ## Fase 11 · Sistemas 2×2 no motor e na API
 

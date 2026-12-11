@@ -27,6 +27,12 @@ class PlotTest(unittest.TestCase):
         self.assertIn("eixo y em y = 6", result["description"])
         self.assertEqual(result["angle_unit"], "rad")
 
+    def test_cubic_roots_match_the_equation_solver(self):
+        result = plot("x^3-6x^2+11x-6")
+        self.assertEqual(labels(result, "root"), ["x = 1", "x = 2", "x = 3"])
+        self.assertEqual(labels(result, "intercept"), ["y = -6"])
+        self.assertEqual(labels(plot("x^3 = 2", y_min=-5, y_max=5), "root"), ["x = 1,259921"])
+
     def test_same_curve_as_function_and_as_equation(self):
         base = plot("x^2-5x+6")
         for expression in ("y = x^2-5x+6", "x^2-5x+6 = 0", "x^2 - 5x = -6"):

@@ -2,10 +2,10 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 
 const endpoint = new URL('/api/calculations', process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:' + (process.env.APP_PORT || '8085'))
-const send = (expression, latex) => fetch(endpoint, {
+const send = (expression, latex, extra = {}) => fetch(endpoint, {
   method: 'POST',
   headers: { 'Content-Type': 'application/json', Connection: 'close' },
-  body: JSON.stringify({ expression, latex }),
+  body: JSON.stringify({ expression, latex, ...extra }),
   signal: AbortSignal.timeout(10_000),
 })
 const readHistory = async () => {
@@ -33,14 +33,30 @@ assert.deepEqual(saved.steps, [
   { rule: 'Dividir', equation: '3 ÷ 4 = 0,75', explanation: 'Divida antes de somar ou subtrair no mesmo grupo.' },
 ])
 
+assert.equal(saved.x, null)
+assert.equal(saved.angle, 'deg')
+
+const withX = await send('sen(x)+1', undefined, { x: '30', angle: 'deg' })
+assert.equal(withX.status, 201)
+const savedWithX = await withX.json()
+assert.equal(savedWithX.result, '1,5')
+assert.equal(savedWithX.x, '30')
+assert.equal(savedWithX.angle, 'deg')
+assert.equal(savedWithX.steps[0].equation, 'x = 30')
+
 const history = await readHistory()
-assert.deepEqual(history[0], saved)
+assert.deepEqual(history[0], savedWithX)
+assert.deepEqual(history[1], saved)
 const legacy = history.find(item => item.id === legacyId)
 assert.equal(legacy.latex, null)
+assert.equal(legacy.x, null)
+assert.equal(legacy.angle, null)
 assert.deepEqual(legacy.steps, [{ rule: 'Somar', equation: '2 + 3 = 5' }])
 for (const [invalid, detail] of [
   ['1/0', 'Divisão por zero não é permitida.'],
   ['1+', 'Era esperado um número ou uma expressão entre parênteses.'],
+  ['x+1', 'Informe o valor de x para calcular.'],
+  ['tan(90)', 'A tangente não existe para este ângulo.'],
   ['1'.repeat(161), 'string_too_long'],
 ]) {
   const rejected = await send(invalid)
@@ -52,5 +68,7 @@ assert.deepEqual(await readHistory(), history)
 
 execFileSync('docker', ['compose', 'down'], { stdio: 'inherit' })
 execFileSync('docker', ['compose', 'up', '--no-build', '-d', '--wait'], { stdio: 'inherit' })
-assert.deepEqual((await readHistory()).find(item => item.id === saved.id), saved)
+const recovered = await readHistory()
+assert.deepEqual(recovered.find(item => item.id === saved.id), saved)
+assert.deepEqual(recovered.find(item => item.id === savedWithX.id), savedWithX)
 console.log('O histórico e os passos sobreviveram à recriação dos serviços.')

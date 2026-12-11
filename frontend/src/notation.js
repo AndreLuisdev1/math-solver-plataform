@@ -1,7 +1,7 @@
 // Translate MathLive's supported LaTeX subset and preserve fraction grouping.
 export function toExpression(latex) {
   if (latex.length > 1024) throw new Error('A expressão é longa demais.')
-  const token = /\\(?:left|right|times|cdot|div|frac)(?![a-zA-Z])|[0-9.,()+*/^{}-]|\s+/gy
+  const token = /\\(?:left|right|times|cdot|div|frac|sin|cos|tan|pi)(?![a-zA-Z])|[0-9.,()+*/^{}x-]|\s+/gy
   const tokens = []
   while (token.lastIndex < latex.length) {
     const match = token.exec(latex)
@@ -9,7 +9,7 @@ export function toExpression(latex) {
     if (match[0].trim()) tokens.push(match[0])
   }
   let index = 0
-  const operators = { '\\times': '*', '\\cdot': '*', '\\div': '/' }
+  const operators = { '\\times': '*', '\\cdot': '*', '\\div': '/', '\\sin': 'sen', '\\cos': 'cos', '\\tan': 'tan', '\\pi': 'π' }
 
   function group() {
     if (tokens[index++] !== '{') throw new Error('Complete a fração ou a potência.')
@@ -41,8 +41,11 @@ export function toExpression(latex) {
 
 // Older records only have the arithmetic text accepted by the API.
 export function toEditorLatex(expression) {
-  const tokens = expression.match(/[0-9]+(?:[.,][0-9]+)?|[()+*/^−×·÷-]/g) ?? []
-  const operators = { '*': '\\times ', '×': '\\times ', '·': '\\cdot ', '/': '\\div ', '÷': '\\div ', '−': '-' }
+  const tokens = expression.match(/[0-9]+(?:[.,][0-9]+)?|sen|sin|cos|tan|pi|π|x|[()+*/^−×·÷-]/g) ?? []
+  const functions = { sen: '\\sin', sin: '\\sin', cos: '\\cos', tan: '\\tan' }
+  const operators = {
+    ...functions, '*': '\\times ', '×': '\\times ', '·': '\\cdot ', '/': '\\div ', '÷': '\\div ', '−': '-', pi: '\\pi', 'π': '\\pi',
+  }
   let index = 0
 
   function group() {
@@ -58,7 +61,15 @@ export function toEditorLatex(expression) {
       index++
       return (operators[prefix] ?? prefix) + exponent()
     }
-    const base = prefix === '(' ? group() : tokens[index++]
+    let base
+    if (prefix === '(') base = group()
+    else if (functions[prefix] && tokens[index + 1] === '(') {
+      index++
+      base = functions[prefix] + '(' + group() + ')'
+    } else {
+      base = operators[prefix] ?? prefix
+      index++
+    }
     if (tokens[index] !== '^') return base
     index++
     const operand = prefix === '(' ? '(' + base + ')' : base

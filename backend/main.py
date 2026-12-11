@@ -2,6 +2,7 @@ import asyncio
 import os
 from contextlib import asynccontextmanager
 from datetime import datetime
+from typing import Literal
 
 import psycopg
 from fastapi import FastAPI, HTTPException
@@ -28,6 +29,8 @@ def init_database():
             )
         """)
         db.execute("ALTER TABLE calculations ADD COLUMN IF NOT EXISTS latex text")
+        db.execute("ALTER TABLE calculations ADD COLUMN IF NOT EXISTS x text")
+        db.execute("ALTER TABLE calculations ADD COLUMN IF NOT EXISTS angle text")
 
 
 @asynccontextmanager
@@ -50,6 +53,8 @@ app = FastAPI(title="Math Solver Platform", lifespan=lifespan)
 class CalculationInput(BaseModel):
     expression: str = Field(max_length=160)
     latex: str | None = Field(default=None, max_length=1024, pattern=r"^[^\x00]*$")
+    x: str | None = Field(default=None, max_length=40)
+    angle: Literal["deg", "rad"] = "deg"
 
 
 class Step(BaseModel):
@@ -65,6 +70,8 @@ class Calculation(BaseModel):
     steps: list[Step]
     created_at: datetime
     latex: str | None = None
+    x: str | None = None
+    angle: Literal["deg", "rad"] | None = None
 
 
 @app.get("/api/health")
@@ -75,13 +82,13 @@ def health():
 @app.post("/api/calculations", status_code=201, response_model=Calculation, response_model_exclude_unset=True)
 def create_calculation(request: CalculationInput):
     try:
-        item = calculate(request.expression)
+        item = calculate(request.expression, request.x, request.angle)
     except CalculationError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
     with connect() as db:
         return db.execute(
-            "INSERT INTO calculations (expression, result, steps, latex) VALUES (%s, %s, %s, %s) RETURNING *",
-            (item["expression"], item["result"], Jsonb(item["steps"]), request.latex),
+            "INSERT INTO calculations (expression, result, steps, latex, x, angle) VALUES (%s, %s, %s, %s, %s, %s) RETURNING *",
+            (item["expression"], item["result"], Jsonb(item["steps"]), request.latex, item["x"], item["angle"]),
         ).fetchone()
 
 

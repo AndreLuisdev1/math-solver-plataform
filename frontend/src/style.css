@@ -250,6 +250,33 @@ math-field[aria-invalid="true"] { border-color: var(--field-invalid); }
 }
 
 .symbols button:hover, .example:hover { background: var(--button-secondary-hover); }
+.options { display: flex; flex-wrap: wrap; gap: var(--p-space-16) var(--p-space-24); margin-top: var(--p-space-16); }
+.option { min-width: 0; margin: 0; padding: 0; border: 0; }
+.option label, .option legend { display: block; padding: 0; margin-bottom: var(--p-space-4); font-size: var(--text-small); font-weight: var(--weight-label); }
+.option input[type="text"] {
+  box-sizing: border-box;
+  width: 8rem;
+  max-width: 100%;
+  min-height: var(--control-target);
+  border: 1px solid var(--field-border);
+  border-radius: var(--field-radius);
+  background: var(--field-bg);
+  color: var(--field-fg);
+  padding: var(--p-space-8) var(--p-space-12);
+  font: inherit;
+}
+.option input[aria-invalid="true"] { border-color: var(--field-invalid); }
+.choices { display: flex; flex-wrap: wrap; gap: var(--p-space-4) var(--p-space-16); }
+.choices label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--p-space-8);
+  min-height: var(--control-target);
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: var(--weight-normal);
+}
+.choices input { accent-color: var(--color-accent); inline-size: 1.25rem; block-size: 1.25rem; margin: 0; }
 .actions {
   display: flex;
   flex-wrap: wrap;

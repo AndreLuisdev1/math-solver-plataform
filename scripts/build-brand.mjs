@@ -83,6 +83,8 @@ const fonts = await Promise.all(fontSpecs.map(async ([family, pkg, file, weight]
 }))
 const math = await read('frontend/node_modules/mathlive/fonts/KaTeX_Main-Regular.woff2', null)
 fonts.push('@font-face{font-family:KaTeX_Main;src:url(data:font/woff2;base64,' + math.toString('base64') + ') format("woff2");font-display:swap;}')
+const chalk = await read('frontend/src/fonts/shantell-sans-lousa.woff2', null)
+fonts.push('@font-face{font-family:"Giz Local";src:url(data:font/woff2;base64,' + chalk.toString('base64') + ') format("woff2");font-weight:400 600;font-display:swap;}')
 const colorGroups = themes.map(({name, pairs}) => '<section><h3>' + (name === 'light' ? 'Claro' : 'Escuro') + '</h3>' +
   '<table><thead><tr><th scope="col">Uso</th><th scope="col">Amostra e valores</th><th scope="col">Contraste</th></tr></thead><tbody>' +
   pairs.map(({label, foreground, background, fg, bg, ratio, min}) => '<tr><th scope="row">' + label +

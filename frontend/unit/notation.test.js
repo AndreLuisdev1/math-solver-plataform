@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { savedLatex, toEditorLatex, toExpression } from '../src/notation.js'
+import { EQUATION_SEPARATOR, savedLatex, savedLatexes, toEditorLatex, toExpression } from '../src/notation.js'
 
 test('converte a notação do editor no texto enviado à API', () => {
   assert.equal(toExpression(String.raw`(3+5)\times 2`), '(3+5)*2')
@@ -84,4 +84,20 @@ test('converte equações e reconstrói o sinal de igual', () => {
 test('aceita y para descrever uma função a ser traçada', () => {
   assert.equal(toExpression('y=x^{2}-5x+6'), 'y=x^(2)-5x+6')
   assert.equal(toExpression(String.raw`y=\tan\left(x\right)`), 'y=tan(x)')
+})
+
+test('converte y e reconstrói as equações de um sistema salvo', () => {
+  assert.equal(toExpression('x+y=5'), 'x+y=5')
+  assert.equal(toEditorLatex('x+y=5'), 'x+y=5')
+  assert.equal(toEditorLatex('2x-3y=0'), '2x-3y=0')
+  assert.equal(toExpression(toEditorLatex('x/2+y=1')), 'x/2+y=1')
+})
+
+test('devolve uma notação por equação de um item salvo', () => {
+  assert.deepEqual(savedLatexes({ expression: '2x+3=11', latex: '2x+3=11' }), ['2x+3=11'])
+  assert.deepEqual(savedLatexes({ expression: '2+3', latex: null }), ['2+3'])
+  const latex = String.raw`\frac{x}{2}+y=1` + EQUATION_SEPARATOR + 'x-y=2'
+  assert.deepEqual(savedLatexes({ expression: '((x)/(2))+y=1; x-y=2', latex }), [String.raw`\frac{x}{2}+y=1`, 'x-y=2'])
+  assert.deepEqual(savedLatexes({ expression: 'x+y=5; x-y=1', latex: null }), ['x+y=5', 'x-y=1'])
+  assert.deepEqual(savedLatexes({ expression: 'x+y=5; x-y=1', latex: 'x+y=5' }), ['x+y=5', 'x-y=1'])
 })

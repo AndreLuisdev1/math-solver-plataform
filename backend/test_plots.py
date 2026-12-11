@@ -16,6 +16,44 @@ def labels(result, kind):
     return [point["label"] for point in result["points"] if point["kind"] == kind]
 
 
+class SystemPlotTest(unittest.TestCase):
+    def test_two_lines_cross_where_the_system_is_solved(self):
+        result = plot("x+y=5; x-y=1", y_min=-7, y_max=7)
+        self.assertEqual(result["title"], "x + y = 5 e x − y = 1")
+        self.assertEqual(len(result["segments"]), 2)
+        self.assertEqual(result["points"], [{"kind": "intersection", "x": 3.0, "y": 2.0, "label": "(3, 2)"}])
+        self.assertIn("As retas se cruzam em (3, 2).", result["description"])
+        for segment in result["segments"]:
+            (x1, y1), (x2, y2) = segment
+            self.assertAlmostEqual((y2 - y1) / (x2 - x1), 1 if segment is result["segments"][1] else -1)
+
+    def test_vertical_and_horizontal_lines(self):
+        result = plot("x=3; y=2")
+        self.assertEqual(result["segments"][0][0][0], 3.0)
+        self.assertEqual(result["segments"][1][0][1], 2.0)
+        self.assertEqual(labels(result, "intersection"), ["(3, 2)"])
+
+    def test_parallel_and_coincident_lines_have_no_cross(self):
+        result = plot("x+y=1; x+y=2")
+        self.assertEqual(result["points"], [])
+        self.assertIn("paralelas", result["description"])
+        self.assertIn("mesma reta", plot("2x+2y=2; x+y=1")["description"])
+
+    def test_a_cross_outside_the_window_is_described(self):
+        result = plot("x+y=100; x-y=1")
+        self.assertEqual(labels(result, "intersection"), ["(50,5; 49,5)"])
+        self.assertIn("fora desta janela", result["description"])
+
+    def test_a_line_outside_the_window_has_no_segment(self):
+        self.assertEqual(len(plot("x+0y=500; y=2")["segments"]), 1)
+
+    def test_invalid_system_uses_the_system_messages(self):
+        with self.assertRaisesRegex(CalculationError, "duas equações"):
+            plot("x+y=5; x-y=1; x=0")
+        with self.assertRaisesRegex(CalculationError, "Use x e y"):
+            plot("x=1; x=2")
+
+
 class PlotTest(unittest.TestCase):
     def test_parabola_crosses_the_axis_at_the_roots_of_the_equation(self):
         result = plot("x^2-5x+6")

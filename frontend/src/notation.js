@@ -41,7 +41,7 @@ export function toExpression(latex) {
 
 // Older records only have the arithmetic text accepted by the API.
 export function toEditorLatex(expression) {
-  const tokens = expression.match(/[0-9]+(?:[.,][0-9]+)?|sen|sin|cos|tan|pi|π|x|[()+*/^−×·÷=-]/g) ?? []
+  const tokens = expression.match(/[0-9]+(?:[.,][0-9]+)?|sen|sin|cos|tan|pi|π|x|y|[()+*/^−×·÷=-]/g) ?? []
   const functions = { sen: '\\sin', sin: '\\sin', cos: '\\cos', tan: '\\tan' }
   const operators = {
     ...functions, '*': '\\times ', '×': '\\times ', '·': '\\cdot ', '/': '\\div ', '÷': '\\div ', '−': '-', pi: '\\pi', 'π': '\\pi',
@@ -116,6 +116,9 @@ export function toEditorLatex(expression) {
   return read()
 }
 
+// A system stores its equations as "first; second" and their notations joined by this separator.
+export const EQUATION_SEPARATOR = String.raw`\\`
+
 export function savedLatex({ expression, latex }) {
   try {
     if (latex && toExpression(latex) === expression) return latex
@@ -123,4 +126,11 @@ export function savedLatex({ expression, latex }) {
     // Use the validated arithmetic text when the stored notation cannot be read.
   }
   return toEditorLatex(expression)
+}
+
+// One notation per equation of a saved item, so a system gets one editor field for each.
+export function savedLatexes({ expression, latex }) {
+  const parts = expression.split(';').map(part => part.trim())
+  const saved = (latex ?? '').split(EQUATION_SEPARATOR)
+  return parts.map((part, index) => savedLatex({ expression: part, latex: saved.length === parts.length ? saved[index] : null }))
 }

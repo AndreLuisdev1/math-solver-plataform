@@ -1,7 +1,7 @@
 <script setup>
 import { nextTick, onMounted, ref } from 'vue'
 import Graph from './Graph.vue'
-import { savedLatex, toExpression } from './notation.js'
+import { EQUATION_SEPARATOR, savedLatexes, toExpression } from './notation.js'
 
 const theme = ref(document.documentElement.dataset.theme || 'system')
 const themes = [
@@ -40,12 +40,15 @@ function reflectPanel() {
 }
 
 const editor = ref(null)
+const second = ref(null)
+const systemMode = ref(false)
+let lastField = 0
 const active = ref(null)
 const resolutionHeading = ref(null)
 const resultAnnouncement = ref('')
 const history = ref([])
 const error = ref('')
-const fieldInvalid = ref(false)
+const invalidField = ref(-1)
 const historyError = ref('')
 const loadingHistory = ref(true)
 const historyHeading = ref(null)
@@ -65,15 +68,33 @@ const symbols = [
   ['+', '+', 'Somar'], ['−', '-', 'Subtrair'], ['×', '\\times', 'Multiplicar'], ['÷', '\\div', 'Dividir'],
   ['( )', '\\left(#0\\right)', 'Inserir parênteses'], ['xⁿ', '#@^{#?}', 'Inserir potência'], ['a⁄b', '\\frac{#@}{#?}', 'Inserir fração'],
   ['sen', '\\sin\\left(#0\\right)', 'Inserir seno'], ['cos', '\\cos\\left(#0\\right)', 'Inserir cosseno'],
-  ['tan', '\\tan\\left(#0\\right)', 'Inserir tangente'], ['π', '\\pi', 'Inserir pi'], ['x', 'x', 'Inserir x'], ['=', '=', 'Inserir igual'],
+  ['tan', '\\tan\\left(#0\\right)', 'Inserir tangente'], ['π', '\\pi', 'Inserir pi'], ['x', 'x', 'Inserir x'], ['y', 'y', 'Inserir y'], ['=', '=', 'Inserir igual'],
 ]
 
-// Keep the approximation sign attached to its number when the result wraps.
-const shown = result => result.replace('≈ ', '≈\u00a0')
-const resultLabel = item => (item.kind === 'equation' ? 'Solução' : 'Resultado')
+// Keep each sign attached to its number so a long result wraps between solutions, not inside one.
+const shown = result => result.replace(/ ([=≈]) /g, '\u00a0$1\u00a0')
+const resultLabel = item => (item.kind === 'equation' || item.kind === 'system' ? 'Solução' : 'Resultado')
+const fields = () => (systemMode.value && second.value ? [editor.value, second.value] : [editor.value])
 
 function insert(latex) {
-  editor.value.insert(latex, { focus: true })
+  fields()[Math.min(lastField, fields().length - 1)].insert(latex, { focus: true })
+}
+
+async function addEquation() {
+  systemMode.value = true
+  restored = undefined
+  clearError()
+  await nextTick()
+  lastField = 1
+  focusEditor(1)
+}
+
+function removeEquation() {
+  systemMode.value = false
+  lastField = 0
+  restored = undefined
+  clearError()
+  focusEditor(0)
 }
 
 function useExample() {
@@ -112,64 +133,81 @@ function openHistoryItem(item) {
   resolutionHeading.value.scrollIntoView({ block: 'nearest', inline: 'nearest' })
 }
 
-function reuse(item) {
+async function reuse(item) {
   active.value = item
   clearError()
-  editor.value.value = savedLatex(item)
+  const latexes = savedLatexes(item)
+  systemMode.value = latexes.length > 1
+  await nextTick()
+  fields().forEach((field, index) => { field.value = latexes[index] })
   xValue.value = item.x ?? ''
   angle.value = item.angle ?? 'deg'
-  restored = { expression: item.expression, latex: editor.value.value }
-  focusEditor()
+  const expressions = item.expression.split(';').map(part => part.trim())
+  restored = fields().map((field, index) => ({ expression: expressions[index], latex: field.value }))
+  lastField = 0
+  focusEditor(0)
 }
 
-function focusEditor() {
+function focusEditor(index = 0) {
+  const field = fields()[index]
   showPanel(0)
   // Use the field's native focus delegation so consecutive actions move focus immediately.
-  HTMLElement.prototype.focus.call(editor.value, { preventScroll: true })
-  editor.value.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  HTMLElement.prototype.focus.call(field, { preventScroll: true })
+  field.scrollIntoView({ block: 'nearest', inline: 'nearest' })
 }
 
 function clearError() {
   error.value = ''
-  fieldInvalid.value = false
+  invalidField.value = -1
   xInvalid.value = false
 }
 
-function rejectExpression(message) {
+function rejectExpression(message, index = 0) {
   error.value = message
   if (/valor de x/.test(message)) {
     xInvalid.value = true
     xField.value.focus()
     return
   }
-  fieldInvalid.value = true
-  focusEditor()
+  invalidField.value = index
+  focusEditor(index)
 }
 
-// Returns the text sent to the API, or null after showing what to correct.
-function readExpression() {
-  const latex = editor.value.value
-  let expression
-  try {
-    expression = restored?.latex === latex ? restored.expression : toExpression(latex)
-  } catch (exception) {
-    rejectExpression(exception.message)
+// Returns the text sent to the API and the notation to save, or null after showing what to correct.
+function readInput() {
+  const parts = []
+  const notations = []
+  for (const [index, field] of fields().entries()) {
+    const latex = field.value
+    let expression
+    try {
+      expression = restored?.[index]?.latex === latex ? restored[index].expression : toExpression(latex)
+    } catch (exception) {
+      rejectExpression(exception.message, index)
+      return null
+    }
+    if (!expression.trim()) {
+      rejectExpression(systemMode.value ? `Escreva a equação ${index + 1}.` : 'Digite uma expressão com até 160 caracteres.', index)
+      return null
+    }
+    parts.push(expression)
+    notations.push(latex)
+  }
+  const expression = parts.join('; ')
+  if (expression.length > 160) {
+    rejectExpression(systemMode.value ? 'Digite um sistema com até 160 caracteres.' : 'Digite uma expressão com até 160 caracteres.')
     return null
   }
-  if (!expression.trim() || expression.length > 160) {
-    rejectExpression('Digite uma expressão com até 160 caracteres.')
-    return null
-  }
-  return expression
+  return { expression, latex: notations.join(EQUATION_SEPARATOR) }
 }
 
 function drawPlot() {
   if (busy.value || plotting.value) return
   clearError()
-  const expression = readExpression()
-  if (expression === null) return
+  const input = readInput()
+  if (input === null) return
   plotting.value = true
-  plotRequest.value = { expression, id: ++plotCounter }
+  plotRequest.value = { expression: input.expression, id: ++plotCounter }
 }
 
 function plotReady(data) {
@@ -188,16 +226,16 @@ function plotFailed({ message, invalid }) {
 async function solve() {
   if (busy.value) return
   clearError()
-  const latex = editor.value.value
-  const expression = readExpression()
-  if (expression === null) return
+  const input = readInput()
+  if (input === null) return
+  const { expression, latex } = input
   busy.value = true
   resultAnnouncement.value = ''
   try {
     const response = await fetch('/api/calculations', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ expression, latex, x: xValue.value.trim() || null, angle: angle.value }),
+      body: JSON.stringify({ expression, latex, x: systemMode.value ? null : xValue.value.trim() || null, angle: angle.value }),
     })
     if (response.status === 422) {
       const { detail } = await response.json()
@@ -267,12 +305,28 @@ onMounted(loadHistory)
     <div ref="stage" class="workbench" @scroll.passive="reflectPanel">
       <form id="editor-panel" class="editor panel" aria-labelledby="editor-heading" @submit.prevent="solve">
         <h2 id="editor-heading">Expressão</h2>
-        <math-field
-          ref="editor"
-          aria-label="Expressão matemática" :aria-describedby="fieldInvalid ? 'expression-help expression-error' : 'expression-help'" :aria-invalid="fieldInvalid"
-          @keydown.enter.prevent="solve"
-          @input="clearError"
-        ></math-field>
+        <div class="equation-field">
+          <span v-if="systemMode" id="equation-1-label" class="equation-label">Equação 1</span>
+          <math-field
+            ref="editor"
+            :aria-label="systemMode ? null : 'Expressão matemática'" :aria-labelledby="systemMode ? 'equation-1-label' : null"
+            :aria-describedby="invalidField === 0 ? 'expression-help expression-error' : 'expression-help'" :aria-invalid="invalidField === 0"
+            @keydown.enter.prevent="solve"
+            @focusin="lastField = 0"
+            @input="clearError"
+          ></math-field>
+        </div>
+        <div v-if="systemMode" class="equation-field">
+          <span id="equation-2-label" class="equation-label">Equação 2</span>
+          <math-field
+            ref="second"
+            aria-labelledby="equation-2-label"
+            :aria-describedby="invalidField === 1 ? 'expression-help expression-error' : 'expression-help'" :aria-invalid="invalidField === 1"
+            @keydown.enter.prevent="solve"
+            @focusin="lastField = 1"
+            @input="clearError"
+          ></math-field>
+        </div>
         <p id="expression-help" class="field-help">Use o teclado ou os símbolos abaixo</p>
 
         <div class="symbols" role="group" aria-label="Símbolos matemáticos">
@@ -281,7 +335,7 @@ onMounted(loadHistory)
           </button>
         </div>
 
-        <div class="options">
+        <div v-if="!systemMode" class="options">
           <div class="option">
             <label for="x-value">Valor de x</label>
             <input
@@ -303,6 +357,7 @@ onMounted(loadHistory)
         <div class="actions">
           <button class="primary" type="submit" :aria-disabled="busy">{{ busy ? 'Calculando…' : 'Calcular' }}</button>
           <button type="button" class="example" :aria-disabled="plotting" @click="drawPlot">{{ plotting ? 'Traçando…' : 'Traçar gráfico' }}</button>
+          <button type="button" class="example" @click="systemMode ? removeEquation() : addEquation()">{{ systemMode ? 'Remover equação' : 'Adicionar equação' }}</button>
           <button type="button" class="example" @click="useExample">Usar exemplo</button>
         </div>
       </form>

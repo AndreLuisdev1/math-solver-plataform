@@ -338,7 +338,8 @@ def solve_by_elimination(steps, equations, originals):
     return answer(x, y), steps
 
 
-def solve_system(expression):
+def read_system(expression):
+    """Returns the equation texts, the parsed sides and each equation as (a, b, c) for ax + by = c."""
     expression = expression.strip()
     if not 1 <= len(expression) <= 160:
         raise CalculationError("Digite um sistema com até 160 caracteres.")
@@ -354,6 +355,11 @@ def solve_system(expression):
     for left, right in originals:
         both = add(left, scale(right, -1))
         equations.append((both[1], both[2], -both[0]))
+    return texts, originals, equations
+
+
+def solve_system(expression):
+    texts, originals, equations = read_system(expression)
     steps = []
     if any(canonical(text) != canonical(equation_text(*equation)) for text, equation in zip(texts, equations)):
         steps.append(step(

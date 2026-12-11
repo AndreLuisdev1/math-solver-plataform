@@ -31,4 +31,5 @@ Uma conta aceita retorna HTTP 201 com id, expression, result, steps e created_at
 
 - O [teste do motor](../backend/test_engine.py) verifica precedência, precisão, sinais, potências, agrupamento, entradas inválidas e o limite de tamanho.
 - O [teste de API e armazenamento](../scripts/check-storage.mjs) verifica o HTTP 201 e os passos da fração agrupada, os erros HTTP 422 e a ausência de novos registros após as rejeições. Em seguida, recria os serviços e confirma que a conta válida permaneceu no banco. Execute em uma instância de teste sem outros envios durante a verificação.
+- O [teste da notação](../frontend/unit/notation.test.js) verifica a conversão do LaTeX do editor, as mensagens de notação inválida e a reconstrução de contas antigas sem o navegador. Execute com `npm run test:unit` na pasta frontend.
 - O [Playwright](../frontend/tests/calculator.spec.js) verifica o texto que o editor envia, os passos exibidos, as mensagens de erro e o histórico pelo navegador.

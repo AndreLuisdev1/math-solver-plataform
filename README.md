@@ -57,6 +57,7 @@ A v1 cobre aritmética de uso individual. Equações com incógnitas, gráficos,
 docker compose exec backend python -m unittest -v
 cd frontend
 npm ci
+npm run test:unit
 npx playwright install chromium
 npm run test:e2e
 ```

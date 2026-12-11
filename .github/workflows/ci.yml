@@ -40,6 +40,9 @@ jobs:
         working-directory: frontend
       - run: npm audit --audit-level=high
         working-directory: frontend
+      - name: Testar a conversão de notação
+        run: npm run test:unit
+        working-directory: frontend
       - name: Verificar tokens, contraste e artefatos da marca
         run: node scripts/build-brand.mjs --check
       - name: Construir e subir a aplicação

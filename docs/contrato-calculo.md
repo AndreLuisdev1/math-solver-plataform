@@ -10,7 +10,7 @@ Além dos números, a expressão aceita `x`, `π` (ou `pi`) e as funções `sen`
 
 Uma expressão com um único sinal de igual é tratada como equação em x e resolvida pelo mesmo endpoint. A resposta traz `kind` igual a `equation`. O campo `result` guarda a solução (`x = 4`, `x = 2 ou x = 3`, `Sem solução`, `Sem solução real` ou `Qualquer número real`) e `steps` traz o caminho com as justificativas. Os campos `x` e `angle` da requisição são ignorados e as equações guardam esses dois valores como nulos. Contas guardam `kind` igual a `calculation`, e registros anteriores à v2 têm `kind` nulo.
 
-As equações aceitam números, `x`, parênteses, as quatro operações e potências inteiras. Diferente das contas, aqui o produto pode ser implícito entre um número, `x` ou parênteses, como em `2x`, `3(x+1)` e `(x+1)(x−1)`. Equações de 1º grau seguem o caminho: simplificar os lados, juntar os termos com x, isolar o termo com x, dividir pelo coeficiente e conferir. As de 2º grau usam o discriminante e a fórmula de Bhaskara. Quando as raízes são racionais, o resultado é exato e a solução é conferida. Quando não são, como em x² − 2 = 0, as raízes usam 12 casas decimais e o sinal `≈`.
+As equações aceitam números, `x`, parênteses, as quatro operações e potências inteiras. Diferente das contas, aqui o produto pode ser implícito entre um número, `x` ou parênteses, como em `2x`, `3(x+1)` e `(x+1)(x−1)`. Equações de 1º grau seguem o caminho: simplificar os lados, juntar os termos com x, isolar o termo com x, dividir pelo coeficiente e conferir. As de 2º grau usam o discriminante e a fórmula de Bhaskara. As de 3º grau procuram uma raiz racional pelos candidatos p/q, dividem o polinômio por (x − raiz) com Briot-Ruffini e resolvem o quociente como 2º grau. Sem raiz racional, como em x³ − 2 = 0, as raízes vêm do método trigonométrico (três raízes reais) ou do método de Cardano (uma raiz real). Quando as raízes são racionais, o resultado é exato e a solução é conferida. Quando não são, como em x² − 2 = 0, as raízes usam 12 casas decimais e o sinal `≈`, e a conferência não é feita. Raízes repetidas aparecem uma vez só. Equações com coeficientes inteiros acima de 1.000.000 (após tirar os denominadores) pulam a busca de raiz racional e usam o cálculo numérico.
 
 | No editor | Texto para a API | Resultado | Passos principais |
 |---|---|---|---|
@@ -22,7 +22,7 @@ As equações aceitam números, `x`, parênteses, as quatro operações e potên
 
 | Entrada ou limite | Comportamento esperado |
 |---|---|
-| Equação de grau maior que 2, como x³ = 8 | HTTP 422 com a mensagem “Só resolvemos equações até o 2º grau.” |
+| Equação de grau maior que 3, como x⁴ = 16 | HTTP 422 com a mensagem “Só resolvemos equações até o 3º grau.” |
 | Equação sem x, como 2 = 3 | HTTP 422 com a mensagem “Inclua x na equação para encontrar a solução.” |
 | Mais de um sinal de igual ou lado vazio | HTTP 422 pedindo um único sinal de igual e algo dos dois lados. |
 | x no denominador, como 1/x = 2 | HTTP 422 com a mensagem “Não dividimos por expressões com x.” |

@@ -69,7 +69,7 @@ for (const [invalid, detail] of [
   ['1+', 'Era esperado um número ou uma expressão entre parênteses.'],
   ['x+1', 'Informe o valor de x para calcular.'],
   ['tan(90)', 'A tangente não existe para este ângulo.'],
-  ['x^3=8', 'Só resolvemos equações até o 2º grau.'],
+  ['x^4=16', 'Só resolvemos equações até o 3º grau.'],
   ['2=3', 'Inclua x na equação para encontrar a solução.'],
   ['1'.repeat(161), 'string_too_long'],
 ]) {

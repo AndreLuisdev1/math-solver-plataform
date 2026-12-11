@@ -75,6 +75,23 @@ Ao consultar uma conta do histórico, o foco vai para o título da resolução. 
 - Use `lang="pt-BR"`, um `h1` claro e título e descrição próprios por página. SEO público se aplica se o projeto vier a ser publicado. Nesse caso, valide também URLs canônicas, metadados e sitemap para páginas públicas.
 - Para privacidade, armazene somente o histórico necessário no PostgreSQL local. Evite rastreadores, contas e chamadas externas por padrão. Se houver coleta de dados pessoais ou contato em uma etapa futura, defina finalidade, base legal, retenção e caminho para atender direitos antes de ativar a coleta. O histórico pode conter o que a pessoa digitar, então a interface deve evitar pedir dados pessoais.
 
+## Sala de aula da v4 · aguarda aprovação
+
+A proposta está na maquete [brand/sala-de-aula.html](brand/sala-de-aula.html) e nas capturas `docs/capturas/v4-proposta-*.png`. Até a aprovação, nada disto vale para a aplicação, e os tokens atuais continuam sendo a fonte do tema.
+
+| Peça | Proposta |
+| --- | --- |
+| Sala | Parede na família azul da marca, com linhas suaves, e piso de madeira. No tema escuro, a mesma sala à noite. |
+| Lousa | Verde, com moldura de madeira, no centro da sala. Ela substitui o painel de resolução: o problema fica no alto e sublinhado, cada passo vem numerado com a igualdade a giz e a regra em texto secundário, e a resposta fica num quadro em giz amarelo. |
+| Legenda | Abaixo da lousa, em uma superfície clara, mostra "Passo n de N" e a justificativa do passo atual. É a fala do professor. |
+| Professor | À direita da lousa no desktop e ao lado da legenda no celular, sem cobrir a lousa. Na maquete ele é uma silhueta, e o modelo 3D entra na Fase 15. |
+| Controles da aula | **Pular animação** mostra todos os passos de uma vez. **Repetir explicação** recomeça a aula. |
+| Caderno | O editor fica num cartão com borda superior de madeira, a mesa do professor. A ação principal passa a se chamar **Resolver na lousa**. |
+| Diário de aulas | O histórico com o novo nome, ao lado do caderno no desktop e abaixo dele no celular. |
+| Giz | Shantell Sans, sob licença OFL, num subconjunto próprio em WOFF2 de 49,7 KB, com latim e os símbolos das resoluções (− × ÷ ² ³ √ ≈ ≠ ± ₁ ₂ ₃ π ≥ ≤). Δ e ⁿ caem na Inter. A licença está em [brand/licenses](brand/licenses). |
+
+Contraste dos pares novos: giz sobre a lousa 8,8:1 no claro e 10,2:1 no escuro, regra em giz suave 7,0:1 e 6,6:1, resposta em giz amarelo 7,1:1 e 7,9:1. A moldura é decorativa e não delimita um controle.
+
 ## Stack proposta para a etapa de site · aguarda confirmação
 
 A proposta reaproveita a base já implementada. A confirmação nesta etapa se refere às novas páginas.

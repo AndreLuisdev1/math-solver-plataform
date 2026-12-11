@@ -266,6 +266,46 @@ math-field[aria-invalid="true"] { border-color: var(--field-invalid); }
   font: inherit;
 }
 .option input[aria-invalid="true"] { border-color: var(--field-invalid); }
+.graph { margin-top: var(--section-gap); }
+.graph-body { min-width: 0; }
+.graph-formula { margin: 0 0 var(--p-space-8); font-family: var(--font-formula); font-size: var(--text-body); font-weight: var(--weight-label); overflow-wrap: anywhere; }
+.plot {
+  display: block;
+  max-width: 100%;
+  border: 1px solid var(--field-border);
+  border-radius: var(--field-radius);
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+}
+.plot:active { cursor: grabbing; }
+.plot-bg { fill: var(--plot-bg); }
+.plot-grid line { stroke: var(--plot-grid); stroke-width: 1; }
+.plot-axes line { stroke: var(--plot-axis); stroke-width: 1.5; }
+.plot-curve { fill: none; stroke: var(--plot-line); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.plot-ticks text, .plot-points text {
+  font-size: var(--text-small);
+  paint-order: stroke;
+  stroke: var(--plot-bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.plot-ticks text { fill: var(--plot-axis); font-variant-numeric: tabular-nums; }
+.plot-points circle { fill: var(--plot-point); stroke: var(--plot-bg); stroke-width: 2; }
+.plot-points text { fill: var(--plot-point); font-weight: var(--weight-label); }
+.graph-description { margin: var(--p-space-12) 0 0; overflow-wrap: anywhere; }
+.graph-controls { display: flex; flex-wrap: wrap; gap: var(--p-space-4); margin-top: var(--p-space-12); }
+.graph-controls button {
+  min-width: var(--control-target);
+  min-height: var(--control-target);
+  border: 1px solid var(--button-secondary-border);
+  border-radius: var(--button-radius);
+  background: var(--button-secondary-bg);
+  color: var(--button-secondary-fg);
+  transition: background-color var(--motion-fast) var(--motion-ease);
+}
+.graph-controls button:hover { background: var(--button-secondary-hover); }
+.graph-controls .reset { padding: var(--p-space-8) var(--p-space-16); }
 .choices { display: flex; flex-wrap: wrap; gap: var(--p-space-4) var(--p-space-16); }
 .choices label {
   display: inline-flex;

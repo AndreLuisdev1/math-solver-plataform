@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 
 from engine import CalculationError, calculate
 from equations import solve_equation
+from plots import build_plot
 
 
 def connect():
@@ -77,6 +78,29 @@ class Calculation(BaseModel):
     kind: Literal["calculation", "equation"] | None = None
 
 
+class PlotInput(BaseModel):
+    expression: str = Field(max_length=160)
+    x_min: float = Field(allow_inf_nan=False)
+    x_max: float = Field(allow_inf_nan=False)
+    y_min: float = Field(allow_inf_nan=False)
+    y_max: float = Field(allow_inf_nan=False)
+
+
+class PlotPoint(BaseModel):
+    kind: Literal["root", "intercept"]
+    x: float
+    y: float
+    label: str
+
+
+class Plot(BaseModel):
+    title: str
+    segments: list[list[tuple[float, float]]]
+    points: list[PlotPoint]
+    description: str
+    angle_unit: Literal["rad"]
+
+
 @app.get("/api/health")
 def health():
     return {"status": "ok"}
@@ -96,6 +120,14 @@ def create_calculation(request: CalculationInput):
             "INSERT INTO calculations (expression, result, steps, latex, x, angle, kind) VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING *",
             (item["expression"], item["result"], Jsonb(item["steps"]), request.latex, item["x"], item["angle"], item["kind"]),
         ).fetchone()
+
+
+@app.post("/api/plots", response_model=Plot)
+def create_plot(request: PlotInput):
+    try:
+        return build_plot(request.expression, request.x_min, request.x_max, request.y_min, request.y_max)
+    except CalculationError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
 
 
 @app.get("/api/calculations", response_model=list[Calculation], response_model_exclude_unset=True)

@@ -80,6 +80,18 @@ for (const [invalid, detail] of [
 }
 assert.deepEqual(await readHistory(), history)
 
+const plotResponse = await fetch(new URL('/api/plots', endpoint), {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', Connection: 'close' },
+  body: JSON.stringify({ expression: 'y=x^2-5x+6', x_min: -10, x_max: 10, y_min: -7, y_max: 7 }),
+  signal: AbortSignal.timeout(10_000),
+})
+assert.equal(plotResponse.status, 200)
+const plot = await plotResponse.json()
+assert.deepEqual(plot.points.filter(point => point.kind === 'root').map(point => point.label), ['x = 2', 'x = 3'])
+assert.equal(plot.angle_unit, 'rad')
+assert.deepEqual(await readHistory(), history, 'O gráfico não deve criar registro no histórico.')
+
 execFileSync('docker', ['compose', 'down'], { stdio: 'inherit' })
 execFileSync('docker', ['compose', 'up', '--no-build', '-d', '--wait'], { stdio: 'inherit' })
 const recovered = await readHistory()

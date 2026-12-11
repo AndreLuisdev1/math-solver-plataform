@@ -21,13 +21,15 @@ A v2 continua com o percurso **escrever → calcular → entender → retomar**,
 
 **Aceite.** `sen(30°) + 1/2` dá `1` com os dois passos explicados. `sen(20°)` mostra o valor aproximado, marcado como tal. Entradas inválidas, como `sen()` ou `x` sem valor, devolvem HTTP 422 com mensagem clara. Os testes do motor, da notação e do Playwright cobrem os casos, e as contas da v1 continuam com o mesmo resultado.
 
-## Fase 7 · Equações — em revisão
+## Fase 7 · Equações — concluída
+
+[PR #12](https://github.com/AndreLuisdev1/math-solver-plataform/pull/12)
 
 **Entrega.** Resolver equações de 1º grau (`2x + 3 = 11`) e de 2º grau (`x² − 5x + 6 = 0`) com passos e justificativas em português. Para o 2º grau, mostrar o discriminante e a fórmula. Detectar e explicar os casos sem solução e com infinitas soluções. O histórico guarda o tipo e permite **Usar no editor**.
 
 **Aceite.** `2x + 3 = 11` mostra "subtraia 3 dos dois lados" e "divida os dois lados por 2" e chega a `x = 4`. `x² − 5x + 6 = 0` chega a `x = 2` e `x = 3`. `x + 1 = x + 2` explica que não há solução. A solução é conferida substituindo-a na equação original.
 
-## Fase 8 · Gráficos — a fazer
+## Fase 8 · Gráficos — em revisão
 
 **Entrega.** Traçar `y = f(x)` em um painel com eixos, grade, zoom e arraste, pontos de interesse marcados (raízes e interseção com o eixo y) e descrição em texto para leitores de tela. Funções com salto, como `tan`, interrompem a linha na assíntota. O gráfico respeita os dois temas e o movimento reduzido. Equações da Fase 7 podem ser traçadas.
 
@@ -35,9 +37,9 @@ A v2 continua com o percurso **escrever → calcular → entender → retomar**,
 
 ## Fase 9 · Fechar a v2 — a fazer
 
-**Entrega.** Atualizar o README com a demonstração nova, as capturas nos dois temas e os limites. Medir a abertura e o consumo outra vez e registrar em um relatório curto.
+**Entrega.** Atualizar o README com a demonstração nova, as capturas nos dois temas e os limites. Medir a abertura e o consumo outra vez e registrar em um relatório curto. Decidir se os gráficos passam a ficar no histórico: na Fase 8 eles são desenhados sob demanda e não são gravados.
 
-**Aceite.** Seguir apenas o README permite escrever uma equação, ver os passos, traçar o gráfico e recuperar tudo após recriar os serviços. Os checks `verificar` e `banco` passam na `main`.
+**Aceite.** Seguir apenas o README permite escrever uma equação, ver os passos, traçar o gráfico a partir dela e recuperar a equação e a resolução após recriar os serviços. Os checks `verificar` e `banco` passam na `main`.
 
 ## Fora da v2
 

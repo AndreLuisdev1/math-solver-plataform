@@ -22,6 +22,24 @@
   --p-color-blue-150: #C4D4FF;
   --p-color-blue-200: #AFC5FF;
   --p-color-blue-650: #244DAD;
+  --p-color-wall-light: #E6EDF5;
+  --p-color-wall-line-light: #CBD7E5;
+  --p-color-wall-dark: #161D2B;
+  --p-color-wall-line-dark: #222C3E;
+  --p-color-floor-light: #B98B5E;
+  --p-color-floor-line-light: #A07548;
+  --p-color-floor-dark: #3A2C22;
+  --p-color-floor-line-dark: #2C2119;
+  --p-color-board-light: #1F4A3C;
+  --p-color-board-dark: #173A30;
+  --p-color-wood-light: #7A4E2D;
+  --p-color-wood-dark: #4E3320;
+  --p-color-chalk-light: #F4F1E6;
+  --p-color-chalk-dark: #ECE8DC;
+  --p-color-chalk-soft-light: #C9DDD2;
+  --p-color-chalk-soft-dark: #A9C3B6;
+  --p-color-chalk-yellow-light: #F5D76E;
+  --p-color-chalk-yellow-dark: #EBCB5E;
   --p-color-blue-750: #183B8A;
   --p-color-blue-850: #173978;
   --p-color-blue-900: #112D70;
@@ -56,6 +74,7 @@
   --p-font-serif: "Source Serif Local", Georgia, serif;
   --p-font-math: "KaTeX_Main", "Source Serif Local", Georgia, serif;
   --p-font-mono: ui-monospace, Consolas, monospace;
+  --p-font-chalk: "Giz Local", "Inter Local", system-ui, sans-serif;
   --p-weight-regular: 400;
   --p-weight-medium: 500;
   --p-weight-semibold: 600;
@@ -89,6 +108,7 @@
   --font-display: var(--p-font-serif);
   --font-formula: var(--p-font-math);
   --font-code: var(--p-font-mono);
+  --font-chalk: var(--p-font-chalk);
   --text-small: var(--p-size-sm);
   --text-body: var(--p-size-md);
   --text-subtitle: var(--p-size-lg);
@@ -131,6 +151,15 @@
   --color-focus: var(--p-color-blue-650);
   --color-danger: var(--p-color-rose-800);
   --color-danger-bg: var(--p-color-rose-25);
+  --color-wall: var(--p-color-wall-light);
+  --color-wall-line: var(--p-color-wall-line-light);
+  --color-floor: var(--p-color-floor-light);
+  --color-floor-line: var(--p-color-floor-line-light);
+  --color-board: var(--p-color-board-light);
+  --color-board-frame: var(--p-color-wood-light);
+  --color-chalk: var(--p-color-chalk-light);
+  --color-chalk-soft: var(--p-color-chalk-soft-light);
+  --color-chalk-accent: var(--p-color-chalk-yellow-light);
   --shadow-raised: var(--p-shadow-light);
   --button-bg: var(--color-accent);
   --button-hover: var(--color-accent-hover);
@@ -172,6 +201,15 @@
   --plot-axis: var(--color-muted);
   --plot-line: var(--color-accent);
   --plot-point: var(--color-text);
+  --classroom-wall: var(--color-wall);
+  --classroom-wall-line: var(--color-wall-line);
+  --classroom-floor: var(--color-floor);
+  --classroom-floor-line: var(--color-floor-line);
+  --board-bg: var(--color-board);
+  --board-frame: var(--color-board-frame);
+  --chalk-fg: var(--color-chalk);
+  --chalk-muted: var(--color-chalk-soft);
+  --chalk-answer: var(--color-chalk-accent);
   --hero-bg: var(--p-color-hero-night);
   --hero-fg: var(--p-color-white);
   --hero-caption: var(--p-color-hero-caption);
@@ -204,6 +242,15 @@
   --color-focus: var(--p-color-blue-150);
   --color-danger: var(--p-color-rose-200);
   --color-danger-bg: var(--p-color-rose-950);
+  --color-wall: var(--p-color-wall-dark);
+  --color-wall-line: var(--p-color-wall-line-dark);
+  --color-floor: var(--p-color-floor-dark);
+  --color-floor-line: var(--p-color-floor-line-dark);
+  --color-board: var(--p-color-board-dark);
+  --color-board-frame: var(--p-color-wood-dark);
+  --color-chalk: var(--p-color-chalk-dark);
+  --color-chalk-soft: var(--p-color-chalk-soft-dark);
+  --color-chalk-accent: var(--p-color-chalk-yellow-dark);
   --shadow-raised: var(--p-shadow-dark);
 }
 
@@ -227,6 +274,15 @@
     --color-focus: var(--p-color-blue-150);
     --color-danger: var(--p-color-rose-200);
     --color-danger-bg: var(--p-color-rose-950);
+    --color-wall: var(--p-color-wall-dark);
+    --color-wall-line: var(--p-color-wall-line-dark);
+    --color-floor: var(--p-color-floor-dark);
+    --color-floor-line: var(--p-color-floor-line-dark);
+    --color-board: var(--p-color-board-dark);
+    --color-board-frame: var(--p-color-wood-dark);
+    --color-chalk: var(--p-color-chalk-dark);
+    --color-chalk-soft: var(--p-color-chalk-soft-dark);
+    --color-chalk-accent: var(--p-color-chalk-yellow-dark);
     --shadow-raised: var(--p-shadow-dark);
   }
 }

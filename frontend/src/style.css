@@ -12,6 +12,13 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Giz Local";
+  src: url("./fonts/shantell-sans-lousa.woff2") format("woff2");
+  font-weight: 400 600;
+  font-display: swap;
+}
+
 * { box-sizing: border-box; }
 :root {
   font: var(--weight-normal) var(--text-body)/var(--leading-body) var(--font-body);

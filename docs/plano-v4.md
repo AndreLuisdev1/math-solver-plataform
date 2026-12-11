@@ -17,7 +17,9 @@ Na v4, a calculadora vira uma sala de aula. Um professor 3D fica ao redor de uma
 | Temas | Claro e escuro continuam, com uma paleta de sala de aula transcrita para `frontend/src/tokens.json` depois de explorada no tweakcn. Os 46 pares de contraste são revistos e os da lousa entram como pares novos. | O fluxo de tema do projeto. |
 | Desempenho | O modelo comprimido com glTF-Transform (meshopt ou Draco, texturas em WebP) fica abaixo de 1,5 MB. O primeiro conteúdo pintado não pode passar de 300 ms de mediana na máquina de medição (hoje 220 ms), porque o 3D só carrega depois. | O computador de demonstração tem GPU integrada. |
 
-## Fase 14 · Direção visual da sala de aula
+## Fase 14 · Direção visual da sala de aula — concluída
+
+[PR #21](https://github.com/AndreLuisdev1/math-solver-plataform/pull/21) · [Maquete](../brand/sala-de-aula.html). Você aprovou a direção e escolheu o personagem de terno do Ultimate Modular Men Pack. A conferência do arquivo baixado (glTF, triângulos e animações) abre a Fase 15.
 
 **Entrega.** Explorar a paleta da sala nos dois temas no tweakcn e transcrever para `tokens.json`. Escolher a fonte de giz, desenhar a composição (lousa, mesa, posição do professor, editor e histórico) em desktop e em 320 px e atualizar o DESIGN.md. Baixar os pacotes da Quaternius, conferir formatos, triângulos e animações e escolher o professor com você.
 

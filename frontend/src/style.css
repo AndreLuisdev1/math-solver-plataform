@@ -121,40 +121,63 @@ a { color: var(--link-fg); text-underline-offset: .2em; }
 .theme-picker button[aria-pressed="true"] { color: var(--switch-active-fg); }
 .theme-picker svg { display: block; width: var(--p-space-20); height: var(--p-space-20); }
 
+/* A sala de aula: parede com linhas, piso de madeira e o professor de pé no piso. */
 .intro {
+  --floor-height: var(--p-space-40);
   position: relative;
   isolation: isolate;
   display: grid;
   min-block-size: 16rem;
-  align-items: end;
+  align-items: start;
   overflow: hidden;
   margin-block: var(--p-space-24) var(--p-space-16);
-  padding: var(--p-space-20);
+  padding: var(--p-space-20) var(--p-space-20) calc(var(--floor-height) + var(--p-space-20));
   border-radius: var(--card-radius);
-  background: var(--hero-bg);
-  color: var(--hero-fg);
-}
-
-.intro-copy { position: relative; z-index: 2; }
-.intro-art, .intro::after {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.intro-art {
-  z-index: 0;
-  object-fit: cover;
-  object-position: 78% center;
+  background: linear-gradient(var(--classroom-wall-line) 1px, transparent 1px) 0 0 / 100% var(--p-space-72), var(--classroom-wall);
+  color: var(--classroom-fg);
 }
 
 .intro::after {
   content: "";
-  z-index: 1;
-  background: linear-gradient(to top, var(--hero-bg), var(--hero-scrim-mobile) 67%, var(--hero-clear));
+  position: absolute;
+  z-index: 0;
+  inset: auto 0 0;
+  block-size: var(--floor-height);
+  background: repeating-linear-gradient(90deg, transparent 0 7.375rem, var(--classroom-floor-line) 7.375rem 7.5rem), var(--classroom-floor);
 }
+
+.intro-copy { position: relative; z-index: 2; max-inline-size: calc(100% - 6.5rem); }
+
+.teacher {
+  position: absolute;
+  z-index: 1;
+  inset-inline-end: var(--p-space-4);
+  inset-block-end: var(--p-space-12);
+  block-size: 12.5rem;
+  aspect-ratio: 2 / 3;
+  pointer-events: none;
+}
+
+.teacher::before {
+  content: "";
+  position: absolute;
+  inset: auto 22% 2% 26%;
+  block-size: 5%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / .28), transparent);
+}
+
+.teacher-still, .teacher-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.teacher-still { object-fit: contain; }
+.teacher-canvas { opacity: 0; }
+.teacher[data-state="ready"] .teacher-canvas { opacity: 1; }
+.teacher[data-state="ready"] .teacher-still { opacity: 0; }
 
 h1 {
   font: var(--weight-title) clamp(var(--text-display-min), 6vw, var(--text-display-max))/var(--leading-title) var(--font-display);
@@ -164,7 +187,7 @@ h1 {
   overflow-wrap: anywhere;
 }
 
-.intro p { margin: var(--p-space-12) 0 0; max-inline-size: 32ch; color: var(--hero-caption); }
+.intro p { margin: var(--p-space-12) 0 0; max-inline-size: 32ch; color: var(--classroom-caption); }
 
 .panel-nav {
   display: grid;
@@ -430,11 +453,10 @@ output {
     min-block-size: 21rem;
     align-items: center;
     margin-block: var(--p-space-32) var(--p-space-24);
-    padding: var(--p-space-40);
+    padding: var(--p-space-40) var(--p-space-40) calc(var(--floor-height) + var(--p-space-40));
   }
-  .intro::after { background: linear-gradient(90deg, var(--hero-bg), var(--hero-scrim) 58%, var(--hero-clear)); }
-  .intro-art { object-position: right center; }
   .intro-copy { max-inline-size: 54%; }
+  .teacher { inset-inline-end: 12%; inset-block-end: var(--p-space-16); block-size: 18rem; }
   .panel-nav { display: none; }
   .panel { padding: var(--p-space-24); }
   .workbench { grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; scroll-snap-type: none; }
@@ -446,7 +468,7 @@ output {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .intro-art { animation: intro-settle var(--motion-entrance) var(--motion-ease) both; }
+  .teacher-still, .teacher-canvas { transition: opacity var(--motion-entrance) var(--motion-ease); }
   .result-enter-active {
     transition: opacity var(--motion-standard) var(--motion-ease),
       transform var(--motion-standard) var(--motion-ease);
@@ -456,9 +478,4 @@ output {
     opacity: .82;
     transform: translateY(var(--p-space-4));
   }
-}
-
-@keyframes intro-settle {
-  from { transform: scale(var(--motion-hero-scale)); opacity: .72; }
-  to { transform: scale(1); opacity: 1; }
 }

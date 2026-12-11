@@ -77,18 +77,26 @@ Ao consultar uma conta do histórico, o foco vai para o título da resolução. 
 
 ## Sala de aula da v4
 
-Direção aprovada em 11 de dezembro de 2026, com a maquete [brand/sala-de-aula.html](brand/sala-de-aula.html) e as capturas `docs/capturas/v4-proposta-*.png`. As cores estão em [tokens.json](frontend/src/tokens.json): `color-wall`, `color-floor`, `color-board`, `color-board-frame`, `color-chalk`, `color-chalk-soft` e `color-chalk-accent` por tema, consumidas pelos componentes `classroom-*`, `board-*` e `chalk-*`, e a família `font-chalk`. A aplicação passa a usá-las a partir da Fase 15. O professor é o personagem de terno do Ultimate Modular Men Pack, da Quaternius, sob licença CC0.
+Direção aprovada em 11 de dezembro de 2026, com a maquete [brand/sala-de-aula.html](brand/sala-de-aula.html) e as capturas `docs/capturas/v4-proposta-*.png`. As cores estão em [tokens.json](frontend/src/tokens.json): `color-wall`, `color-floor`, `color-board`, `color-board-frame`, `color-chalk`, `color-chalk-soft` e `color-chalk-accent` por tema, consumidas pelos componentes `classroom-*`, `board-*` e `chalk-*`, e a família `font-chalk`. A abertura virou a sala na Fase 15. O professor é o personagem de terno do Ultimate Modular Men Pack, da Quaternius, sob licença CC0 (o Business Man, com as mesmas 24 animações do pacote).
 
 | Peça | Proposta |
 | --- | --- |
 | Sala | Parede na família azul da marca, com linhas suaves, e piso de madeira. No tema escuro, a mesma sala à noite. |
 | Lousa | Verde, com moldura de madeira, no centro da sala. Ela substitui o painel de resolução: o problema fica no alto e sublinhado, cada passo vem numerado com a igualdade a giz e a regra em texto secundário, e a resposta fica num quadro em giz amarelo. |
 | Legenda | Abaixo da lousa, em uma superfície clara, mostra "Passo n de N" e a justificativa do passo atual. É a fala do professor. |
-| Professor | À direita da lousa no desktop e ao lado da legenda no celular, sem cobrir a lousa. Na maquete ele é uma silhueta, e o modelo 3D entra na Fase 15. |
+| Professor | À direita da lousa no desktop e ao lado da legenda no celular, sem cobrir a lousa. Desde a Fase 15 ele fica de pé no piso da abertura, num espaço de tamanho fixo (12,5 rem de altura no celular e 18 rem no desktop), e ganha a lousa na Fase 16. |
 | Controles da aula | **Pular animação** mostra todos os passos de uma vez. **Repetir explicação** recomeça a aula. |
 | Caderno | O editor fica num cartão com borda superior de madeira, a mesa do professor. A ação principal passa a se chamar **Resolver na lousa**. |
 | Diário de aulas | O histórico com o novo nome, ao lado do caderno no desktop e abaixo dele no celular. |
 | Giz | Shantell Sans, sob licença OFL, num subconjunto próprio em WOFF2 de 49,7 KB, com latim e os símbolos das resoluções (− × ÷ ² ³ √ ≈ ≠ ± ₁ ₂ ₃ π ≥ ≤). Δ e ⁿ caem na Inter. A licença está em [brand/licenses](brand/licenses). |
+
+### Cena 3D
+
+- O componente [Teacher.vue](frontend/src/Teacher.vue) mostra primeiro a imagem parada do professor, [professor.webp](frontend/src/assets/professor.webp) (7,7 KB), renderizada a partir do próprio modelo. Com o navegador ocioso, ele carrega [teacher-scene.js](frontend/src/teacher-scene.js) e o three.js sob demanda (165 KB com gzip) e troca a imagem pelo canvas num esmaecimento de 700 ms.
+- A parede, o piso e a sombra de contato são CSS. A cena 3D tem só o professor, a luz e a câmera, com fundo transparente. A luz fica mais baixa no tema escuro.
+- A cena só renderiza com o professor visível e a aba ativa. Com movimento reduzido ou sem WebGL, a imagem parada fica no lugar e o three.js não é baixado. Se a preferência de movimento mudar com a página aberta, a cena é descartada ou carregada.
+- O modelo [professor.glb](frontend/src/assets/professor.glb) sai de `node scripts/build-teacher.mjs business-man.glb`. O script mantém Idle, Walk, Wave, Interact, Idle_Gun_Pointing e HitRecieve e comprime com meshopt e quantização: 6.634 triângulos, 500 KB (281 KB com gzip). A origem e a licença estão em [brand/licenses/Quaternius-CC0.txt](brand/licenses/Quaternius-CC0.txt).
+- Para trocar o enquadramento, ajuste a câmera em `teacher-scene.js` e gere de novo a imagem parada, capturando o canvas com a parede escondida, para as duas versões continuarem iguais.
 
 Contraste dos pares novos: giz sobre a lousa 8,8:1 no claro e 10,2:1 no escuro, regra em giz suave 7,0:1 e 6,6:1, resposta em giz amarelo 7,1:1 e 7,9:1. A moldura é decorativa e não delimita um controle. Os três pares de giz estão registrados na checagem de contraste, que aprova 49 pares por tema.
 
@@ -110,11 +118,11 @@ Início, Sobre e Contato entram só após aprovação da marca e confirmação d
 
 ## Fluxo visual do frontend
 
-1. Use [Cue Design](https://www.cuedesign.space/) e o [Cue Kit gratuito](https://kit.cuedesign.space/) para selecionar referências de composição, material e interação. Adapte os princípios ao Vue. A cena noturna cobre a abertura inteira, com o título sobre a área protegida pelo degradê. Use a imagem local como fundo decorativo e mantenha o título em HTML.
+1. Use [Cue Design](https://www.cuedesign.space/) e o [Cue Kit gratuito](https://kit.cuedesign.space/) para selecionar referências de composição, material e interação. Adapte os princípios ao Vue. A abertura é a sala de aula: o título fica em HTML sobre a parede, e o professor fica de pé no piso.
 2. Use [tweakcn](https://tweakcn.com/) para explorar temas. Importe brand/tweakcn.css como ponto de partida. Se aprovar uma mudança, revise o papel de cada cor e transcreva os valores para frontend/src/tokens.json. Rode node scripts/build-brand.mjs para regenerar a exportação, os tokens CSS e a demo. O CSS de tweakcn nunca é fonte de estilo da aplicação. As famílias azul e grafite continuam sendo a base.
 3. Use [Better Interface](https://www.ui-skills.com/skills/jakubkrehel/better-interface) para revisar acessibilidade, layout, voz, tipografia, cor, acabamento e movimento na tela renderizada. A revisão usa as skills better-* locais, instaladas de https://github.com/jakubkrehel/skills no commit 0a657ea. Use Playwright para comprovar os fluxos e verificar os dois temas.
 
-Cue e tweakcn são ferramentas de design. A aplicação usa componentes Vue e CSS nativo, sem instalar React, shadcn ou uma biblioteca de animação para essas referências. Use ilustrações próprias empacotadas em tamanho adequado, com dimensões fixadas e texto alternativo apenas quando a imagem transmitir informação. A imagem assenta uma vez em 700 ms e o indicador de tema e o resultado usam transições de 180 ms. Expressão e Resolução têm a mesma largura e altura dentro da bancada. Em telas estreitas, a bancada pode deslizar entre os dois painéis por gesto ou botões. A página mantém a margem de 16 px e não desliza na horizontal. Os estados ficam imediatamente disponíveis com movimento reduzido.
+Cue e tweakcn são ferramentas de design. A aplicação usa componentes Vue e CSS nativo, sem instalar React, shadcn ou uma biblioteca de animação para essas referências. Use ilustrações próprias empacotadas em tamanho adequado, com dimensões fixadas e texto alternativo apenas quando a imagem transmitir informação. O professor aparece num esmaecimento de 700 ms, e o indicador de tema e o resultado usam transições de 180 ms. Expressão e Resolução têm a mesma largura e altura dentro da bancada. Em telas estreitas, a bancada pode deslizar entre os dois painéis por gesto ou botões. A página mantém a margem de 16 px e não desliza na horizontal. Os estados ficam imediatamente disponíveis com movimento reduzido.
 
 ## Fluxo de trabalho
 

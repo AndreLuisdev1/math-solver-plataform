@@ -93,14 +93,7 @@
   --p-outline: 2px;
   --p-outline-gap: 3px;
   --p-workspace: 65rem;
-  --p-color-hero-night: #071221;
-  --p-color-hero-caption: #DCE7FF;
-  --p-color-hero-scrim: #071221D1;
-  --p-color-hero-check: #454E59;
-  --p-color-hero-scrim-mobile: #071221C2;
-  --p-color-hero-clear: #07122125;
   --p-duration-entrance: 700ms;
-  --p-scale-hero-start: 1.025;
   --page-gutter: var(--p-space-16);
   --section-gap: var(--p-space-32);
   --stack-gap: var(--p-space-16);
@@ -133,7 +126,6 @@
   --focus-offset: var(--p-outline-gap);
   --layout-width: var(--p-workspace);
   --motion-entrance: var(--p-duration-entrance);
-  --motion-hero-scale: var(--p-scale-hero-start);
   --color-canvas: var(--p-color-gray-50);
   --color-surface: var(--p-color-white);
   --color-field: var(--p-color-gray-25);
@@ -210,13 +202,8 @@
   --chalk-fg: var(--color-chalk);
   --chalk-muted: var(--color-chalk-soft);
   --chalk-answer: var(--color-chalk-accent);
-  --hero-bg: var(--p-color-hero-night);
-  --hero-fg: var(--p-color-white);
-  --hero-caption: var(--p-color-hero-caption);
-  --hero-scrim: var(--p-color-hero-scrim);
-  --hero-scrim-mobile: var(--p-color-hero-scrim-mobile);
-  --hero-clear: var(--p-color-hero-clear);
-  --hero-contrast-floor: var(--p-color-hero-check);
+  --classroom-fg: var(--color-text);
+  --classroom-caption: var(--color-muted);
   --switch-track: var(--color-field);
   --switch-active: var(--color-accent);
   --switch-fg: var(--color-muted);

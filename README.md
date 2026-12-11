@@ -8,7 +8,7 @@ Calculadora local em português para escrever fórmulas, entender a ordem das op
 
 ## Rodar com o pacote Docker
 
-Use Docker com Compose e contêineres Linux em uma máquina x86-64. Entre no GitHub, abra uma execução bem-sucedida da branch `main` e baixe o artefato **math-solver-local-linux-amd64**. O GitHub guarda esses artefatos por 14 dias. [Execuções do CI na main](https://github.com/AndreLuisdev1/math-solver-plataform/actions/workflows/ci.yml?query=branch%3Amain)
+Use Docker com Compose e contêineres Linux em uma máquina x86-64. Entre no GitHub, abra uma execução bem-sucedida da branch `main` e baixe o artefato **math-solver-local-linux-amd64**. O GitHub guarda esses artefatos por 14 dias. Se nenhuma execução recente tiver o artefato, quem tem acesso de escrita gera um novo em **Actions → CI → Run workflow** na `main`. Sem esse acesso, siga a seção Rodar a partir do código. [Execuções do CI na main](https://github.com/AndreLuisdev1/math-solver-plataform/actions/workflows/ci.yml?query=branch%3Amain)
 
 Descompacte o arquivo e execute na pasta que contém `compose.yaml` e `imagens.tar.gz`.
 

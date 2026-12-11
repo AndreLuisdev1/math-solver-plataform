@@ -29,15 +29,19 @@ A v2 continua com o percurso **escrever → calcular → entender → retomar**,
 
 **Aceite.** `2x + 3 = 11` mostra "subtraia 3 dos dois lados" e "divida os dois lados por 2" e chega a `x = 4`. `x² − 5x + 6 = 0` chega a `x = 2` e `x = 3`. `x + 1 = x + 2` explica que não há solução. A solução é conferida substituindo-a na equação original.
 
-## Fase 8 · Gráficos — em revisão
+## Fase 8 · Gráficos — concluída
+
+[PR #13](https://github.com/AndreLuisdev1/math-solver-plataform/pull/13)
 
 **Entrega.** Traçar `y = f(x)` em um painel com eixos, grade, zoom e arraste, pontos de interesse marcados (raízes e interseção com o eixo y) e descrição em texto para leitores de tela. Funções com salto, como `tan`, interrompem a linha na assíntota. O gráfico respeita os dois temas e o movimento reduzido. Equações da Fase 7 podem ser traçadas.
 
 **Aceite.** `y = x² − 5x + 6` mostra a parábola cortando o eixo x em 2 e 3, e esses valores batem com a Fase 7. `y = tan(x)` não liga os ramos nas assíntotas. A navegação funciona só pelo teclado e a 320 px o gráfico cabe sem rolagem da página. O Playwright cobre o percurso.
 
-## Fase 9 · Fechar a v2 — a fazer
+## Fase 9 · Fechar a v2 — concluída
 
-**Entrega.** Atualizar o README com a demonstração nova, as capturas nos dois temas e os limites. Medir a abertura e o consumo outra vez e registrar em um relatório curto. Decidir se os gráficos passam a ficar no histórico: na Fase 8 eles são desenhados sob demanda e não são gravados.
+[Validação da v2](validacao-v2.md) · [README](../README.md)
+
+**Entrega.** Atualizar o README com a demonstração nova, as capturas nos dois temas e os limites. Medir a abertura e o consumo outra vez e registrar em um relatório curto. Decisão: os gráficos não ficam no histórico. A API de gráficos não guarda estado e o gráfico é desenhado de novo a partir da equação ou da função salva.
 
 **Aceite.** Seguir apenas o README permite escrever uma equação, ver os passos, traçar o gráfico a partir dela e recuperar a equação e a resolução após recriar os serviços. Os checks `verificar` e `banco` passam na `main`.
 

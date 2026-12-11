@@ -1,10 +1,10 @@
 # Math Solver Platform
 
-Calculadora local em português para escrever fórmulas, entender a ordem das operações e retomar contas do histórico. A resolução usa regras matemáticas e aritmética exata. O projeto roda em Docker e a aplicação fica disponível apenas no computador.
+Calculadora local em português para escrever fórmulas, entender a ordem das operações, resolver equações, ver o gráfico de uma função e retomar contas do histórico. A resolução usa regras matemáticas e aritmética exata. O projeto roda em Docker e a aplicação fica disponível apenas no computador.
 
-![Calculadora no desktop em tema escuro, com os passos da conta e a versão editada no histórico](docs/capturas/v1-desktop-escuro.png)
+![Calculadora no desktop em tema escuro, com a equação x² − 5x + 6 = 0 resolvida passo a passo e o gráfico da parábola](docs/capturas/v2-desktop-escuro.png)
 
-[Desktop claro](docs/capturas/v1-desktop-claro.png) · [Celular claro](docs/capturas/v1-celular-claro.png) · [Celular escuro](docs/capturas/v1-celular-escuro.png)
+[Desktop claro](docs/capturas/v2-desktop-claro.png) · [Celular claro](docs/capturas/v2-celular-claro.png) · [Celular escuro](docs/capturas/v2-celular-escuro.png)
 
 ## Rodar a partir do código
 
@@ -20,19 +20,22 @@ Abra http://localhost:8085. Se a porta estiver ocupada, defina `APP_PORT=8086` e
 
 ## Demonstração
 
-1. Escolha **Usar exemplo** para preencher a expressão `(3 + 5) × 2` e selecione **Calcular**.
-2. Confira o resultado **16**. A resolução mostra `3 + 5 = 8` e explica por que os parênteses vêm primeiro. Em seguida, mostra `8 × 2 = 16`.
-3. No histórico, escolha **Usar no editor** na conta de resultado 16. Troque o 2 por 3 e calcule. O histórico mostra **24** e mantém a conta original com **16**.
-4. Execute `docker compose down` e suba novamente pelo mesmo método e na mesma pasta. Recarregue a página e selecione a conta de resultado 24 para recuperar a resolução salva.
+1. **Uma conta.** Escolha **Usar exemplo** para preencher `(3 + 5) × 2` e selecione **Calcular**. O resultado é **16**, e a resolução explica por que os parênteses vêm primeiro.
+2. **Uma equação.** Limpe o editor e escreva `x² − 5x + 6 = 0`. Pelo teclado, digite `x^2-5x+6=0`: o `^` abre o expoente e o editor o fecha quando você digita o operador seguinte. Também dá para usar os botões **xⁿ** e **=**. Selecione **Calcular**. A solução é **x = 2 ou x = 3**, com os coeficientes, o discriminante Δ = 1, as duas raízes e a conferência.
+3. **O gráfico.** Selecione **Traçar gráfico**. A parábola cruza o eixo x em 2 e 3, os mesmos valores da solução, e o eixo y em 6. Arraste para mover, use os botões **+**, **−** e as setas para aproximar e mudar a vista, e **Restaurar vista** para voltar.
+4. **Funções.** Escreva `sen(x)`, informe `30` em **Valor de x** e calcule. O resultado é **0,5**, com a justificativa de que o seno de 30° vale 0,5. Com `sen(45)`, o resultado aparece como **≈ 0,707106781187**, porque o valor não é racional.
+5. **Retomar.** No histórico, escolha **Usar no editor** na equação. O editor recebe `x² − 5x + 6 = 0` de volta, e uma conta com x devolve também o valor de x e a unidade dos ângulos.
+6. **Persistência.** Execute `docker compose down` e suba novamente pelo mesmo método e na mesma pasta. Recarregue a página e selecione a equação para recuperar a resolução salva. Os gráficos não ficam no histórico: eles são desenhados de novo a partir da equação.
 
 ## Arquitetura
 
 - **Vue e MathLive** cuidam da edição visual. O frontend transforma a notação do editor em texto aritmético e envia a expressão à API. [Conversão de notação](frontend/src/notation.js)
 - **FastAPI e Python** validam os símbolos e aplicam uma gramática explícita. O motor usa `Fraction` para calcular exatamente e gera os passos e as justificativas a partir das operações. [Motor matemático](backend/engine.py)
+- **Equações e gráficos** têm módulos próprios. O solucionador lê os dois lados como polinômios de até 2º grau e escreve o caminho até a solução. [Equações](backend/equations.py) O motor de gráficos avalia a função em 800 pontos da janela visível, quebra a linha nas assíntotas e procura as raízes. [Gráficos](backend/plots.py) O desenho é um SVG nativo do Vue. [Componente do gráfico](frontend/src/Graph.vue)
 - **PostgreSQL** guarda expressão, resultado e LaTeX para reedição. Os passos usam JSONB, e o volume Docker preserva o histórico. [API e persistência](backend/main.py)
 - **Nginx e Docker Compose** servem o frontend e encaminham as chamadas da API na mesma origem. O Compose publica a interface em `127.0.0.1`. [Serviços e rede](compose.yaml)
 
-## Limites da v1
+## Limites
 
 A calculadora aceita as quatro operações, parênteses, frações, números negativos, decimais e potências inteiras de −100 a 100. Também aceita `x` (com o valor informado no campo ao lado do editor), `π`, `sen`, `cos` e `tan`, com ângulos em graus ou radianos. Valores que não são racionais, como sen 45° ou π, aparecem com 12 casas decimais e o sinal `≈`. A expressão aceita até 160 caracteres e o histórico exibe as 30 contas mais recentes. Resultados com decimais que terminam em até 18 casas usam vírgula. Nos demais casos, o motor preserva o valor em forma de fração.
 
@@ -59,7 +62,7 @@ Quando o CLI do Graphify estiver disponível, execute `graphify extract . --code
 
 O GitHub Actions executa `verificar` e `banco` em pull requests para a `main` e em pushes na `main` e em branches `feat/`. O primeiro job procura segredos, audita dependências, constrói a aplicação e executa os testes de cálculo e navegador. O segundo confirma a persistência ao recriar os serviços. [Workflow de CI](.github/workflows/ci.yml)
 
-O relatório da fase de usabilidade registra as verificações de teclado, toque e contraste e as medições no computador de demonstração. [Validação de usabilidade e desempenho](docs/validacao-fase-4.md)
+Os relatórios registram as verificações de teclado, toque e contraste e as medições no computador de demonstração. [Validação da v1](docs/validacao-fase-4.md) · [Validação da v2](docs/validacao-v2.md)
 
 ## Revisão visual e mapa
 

@@ -6,7 +6,7 @@ Na v4, a calculadora vira uma sala de aula. Um professor 3D fica ao redor de uma
 
 | Tema | Decisão | Motivo |
 |---|---|---|
-| Personagem | Modelo pronto, sob licença CC0, da Quaternius. Na Fase 14 ficou claro que a versão gratuita do Universal Base Characters só traz corpos sem roupa. As opções passaram a ser o personagem de terno do [Ultimate Modular Men Pack](https://quaternius.com/packs/ultimatemodularcharacters.html) e a personagem de terno do [Ultimate Modular Women Pack](https://quaternius.com/packs/ultimatemodularwomen.html), ambos com 24 animações. A página do pacote feminino cita glTF. A do masculino cita glTF no texto, mas não nos ícones de formato, e isso será conferido no download. | A decisão é sua. A CC0 permite guardar o `.glb` no repositório público e no build sem restrição. O Mixamo fica de fora porque os termos dele não permitem redistribuir os arquivos de animação, e o repositório é público. |
+| Personagem | Modelo pronto, sob licença CC0, da Quaternius. Na Fase 14 ficou claro que a versão gratuita do Universal Base Characters só traz corpos sem roupa. As opções passaram a ser o personagem de terno do [Ultimate Modular Men Pack](https://quaternius.com/packs/ultimatemodularcharacters.html) e a personagem de terno do [Ultimate Modular Women Pack](https://quaternius.com/packs/ultimatemodularwomen.html), ambos com 24 animações. Na Fase 15, o pacote masculino veio com glTF por personagem. A cota do Google Drive do autor bloqueou o download anônimo, e o mesmo terno (Business Man, com as 24 animações) foi baixado do poly.pizza, que hospeda os modelos CC0 da Quaternius. | A decisão é sua. A CC0 permite guardar o `.glb` no repositório público e no build sem restrição. O Mixamo fica de fora porque os termos dele não permitem redistribuir os arquivos de animação, e o repositório é público. |
 | Animação de escrever | Feita no próprio three.js, girando os ossos do braço sobre a animação parada, enquanto não houver uma animação CC0 de escrita. | Os pacotes trazem andar, parar e gesticular, mas não escrever. |
 | Onde o professor fica | Na sala, ao redor da lousa. Ele anda entre posições fixas (mesa, lousa, canto), sem cruzar o resto da página. | A decisão é sua. Andar por cima do conteúdo taparia a conta e o histórico e não caberia em 320 px. |
 | Motor 3D | three.js puro dentro de um componente Vue, carregado sob demanda depois da primeira pintura. Sem TresJS. | Uma dependência a menos. As skills `threejs-*` cobrem a API do r186. |
@@ -19,13 +19,15 @@ Na v4, a calculadora vira uma sala de aula. Um professor 3D fica ao redor de uma
 
 ## Fase 14 · Direção visual da sala de aula — concluída
 
-[PR #21](https://github.com/AndreLuisdev1/math-solver-plataform/pull/21) · [Maquete](../brand/sala-de-aula.html). Você aprovou a direção e escolheu o personagem de terno do Ultimate Modular Men Pack. A conferência do arquivo baixado (glTF, triângulos e animações) abre a Fase 15.
+[PR #21](https://github.com/AndreLuisdev1/math-solver-plataform/pull/21) e [PR #22](https://github.com/AndreLuisdev1/math-solver-plataform/pull/22) · [Maquete](../brand/sala-de-aula.html). Você aprovou a direção e escolheu o personagem de terno do Ultimate Modular Men Pack.
 
 **Entrega.** Explorar a paleta da sala nos dois temas no tweakcn e transcrever para `tokens.json`. Escolher a fonte de giz, desenhar a composição (lousa, mesa, posição do professor, editor e histórico) em desktop e em 320 px e atualizar o DESIGN.md. Baixar os pacotes da Quaternius, conferir formatos, triângulos e animações e escolher o professor com você.
 
 **Aceite.** Você aprova a paleta, a composição e o personagem. O `build-brand --check` passa com os pares novos da lousa. O DESIGN.md descreve a sala, o professor, o movimento reduzido e o novo papel do painel de resolução.
 
-## Fase 15 · Cena 3D e professor parado
+## Fase 15 · Cena 3D e professor parado — em revisão
+
+A abertura virou a sala, com o professor de pé no piso. O modelo tem 6.634 triângulos e seis animações e pesa 500 KB (281 KB com gzip). O three.js vem num pedaço separado de 165 KB com gzip. Em `127.0.0.1`, a mediana do primeiro conteúdo pintado ficou em 200 ms em 10 visitas, e a cena fica pronta em 690 ms. Os detalhes estão na seção Cena 3D do [DESIGN.md](../DESIGN.md).
 
 **Entrega.** Componente Vue com o three.js carregado sob demanda: sala, luz, câmera e o professor na animação parada. O `.glb` é comprimido no build, com o tamanho registrado. A imagem parada do professor é gerada a partir do modelo. A cena para de renderizar fora da tela e com a aba oculta, e a alternativa sem WebGL e com movimento reduzido funciona.
 

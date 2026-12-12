@@ -221,7 +221,11 @@ a { color: var(--link-fg); text-underline-offset: .2em; }
   overflow-wrap: anywhere;
 }
 
-.problem, .steps strong, .answer output { filter: url(#giz); }
+.problem, .steps strong, .answer output {
+  filter: url(#giz);
+  /* O kerning da fonte de giz atravessa a quebra de linha e passaria da largura em telas estreitas. */
+  font-kerning: none;
+}
 
 .steps { display: grid; gap: var(--p-space-12); margin: 0; padding-inline-start: var(--p-space-24); }
 .steps li { overflow-wrap: anywhere; }
@@ -240,6 +244,8 @@ a { color: var(--link-fg); text-underline-offset: .2em; }
   gap: var(--p-space-4);
   margin-block-start: var(--p-space-20);
   padding: var(--p-space-8) var(--p-space-16);
+  /* Reserva o canto que o giro de 2° empurra para fora da lousa. */
+  max-inline-size: calc(100% - var(--p-space-16));
   border: 3px solid var(--chalk-answer);
   border-radius: var(--radius-control);
   color: var(--chalk-answer);

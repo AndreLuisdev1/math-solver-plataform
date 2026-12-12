@@ -2,6 +2,11 @@ import { expect, test } from '@playwright/test'
 
 async function ready(page) {
   await page.waitForFunction(() => customElements.get('math-field'))
+  const expressionPanel = page.getByRole('group', { name: 'Painéis da calculadora' }).getByRole('button', { name: 'Expressão' })
+  if (await expressionPanel.isVisible()) {
+    await expressionPanel.click()
+    await expect(expressionPanel).toHaveAttribute('aria-pressed', 'true')
+  }
 }
 
 async function system(page, first, second) {
@@ -14,7 +19,7 @@ async function system(page, first, second) {
   await page.locator('math-field').nth(1).evaluate((element, value) => { element.value = value }, second)
 }
 
-const calculate = page => page.getByRole('button', { name: 'Resolver na lousa', exact: true }).click()
+const calculate = page => page.getByRole('button', { name: 'Calcular', exact: true }).click()
 
 test('adds a second equation, solves the system and explains each step', async ({ page }) => {
   await page.goto('/')
@@ -144,7 +149,8 @@ for (const scheme of ['light', 'dark']) {
     await system(page, '2x+3y=13', '3x-2y=0')
     await calculate(page)
     await expect(page.getByTestId('result')).toHaveText('x = 2 e y = 3')
-    await expect(page.getByRole('heading', { name: 'Lousa' })).toBeInViewport()
+    await expect(page.getByTestId('result')).toBeInViewport()
+    await page.getByRole('button', { name: 'Expressão', exact: true }).click()
     await page.getByRole('button', { name: 'Traçar gráfico', exact: true }).click()
     await expect(page.getByTestId('graph-point-intersection')).toBeVisible()
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)

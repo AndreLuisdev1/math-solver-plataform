@@ -1,8 +1,6 @@
 <script setup>
 import { nextTick, onMounted, ref } from 'vue'
-import Board from './Board.vue'
 import Graph from './Graph.vue'
-import Teacher from './Teacher.vue'
 import { EQUATION_SEPARATOR, savedLatexes, toExpression } from './notation.js'
 
 const theme = ref(document.documentElement.dataset.theme || 'system')
@@ -25,13 +23,28 @@ function setTheme(value) {
   }
 }
 
+const stage = ref(null)
+const visiblePanel = ref(0)
+const panels = ['Expressão', 'Resolução']
+
+function showPanel(index) {
+  const rail = stage.value
+  if (!rail || rail.scrollWidth <= rail.clientWidth) return
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  rail.scrollTo({ left: rail.children[index].offsetLeft, behavior: reduced ? 'instant' : 'smooth' })
+}
+
+function reflectPanel() {
+  const rail = stage.value
+  visiblePanel.value = rail.scrollLeft >= rail.children[1].offsetLeft / 2 ? 1 : 0
+}
+
 const editor = ref(null)
 const second = ref(null)
 const systemMode = ref(false)
 let lastField = 0
 const active = ref(null)
-const board = ref(null)
-const teacher = ref(null)
+const resolutionHeading = ref(null)
 const resultAnnouncement = ref('')
 const history = ref([])
 const error = ref('')
@@ -111,12 +124,13 @@ function select(item) {
   active.value = item
   resultAnnouncement.value = resultLabel(item) + ': ' + item.result
   clearError()
+  showPanel(1)
 }
 
 function openHistoryItem(item) {
   select(item)
-  board.value.focus({ preventScroll: true })
-  board.value.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  resolutionHeading.value.focus({ preventScroll: true })
+  resolutionHeading.value.scrollIntoView({ block: 'nearest', inline: 'nearest' })
 }
 
 async function reuse(item) {
@@ -136,6 +150,7 @@ async function reuse(item) {
 
 function focusEditor(index = 0) {
   const field = fields()[index]
+  showPanel(0)
   // Use the field's native focus delegation so consecutive actions move focus immediately.
   HTMLElement.prototype.focus.call(field, { preventScroll: true })
   field.scrollIntoView({ block: 'nearest', inline: 'nearest' })
@@ -149,7 +164,6 @@ function clearError() {
 
 function rejectExpression(message, index = 0) {
   error.value = message
-  teacher.value?.react()
   if (/valor de x/.test(message)) {
     xInvalid.value = true
     xField.value.focus()
@@ -229,14 +243,13 @@ async function solve() {
       return
     }
     if (!response.ok) throw new Error()
-    const item = await response.json()
-    // A lousa fica acima do caderno: traga o começo da aula para a tela antes de o professor sair andando.
-    board.value.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-    select(item)
+    select(await response.json())
+    // On narrow screens the button sits below the result, so bring the resolution into view.
+    await nextTick()
+    resolutionHeading.value.scrollIntoView({ block: 'nearest', inline: 'nearest' })
     await loadHistory()
   } catch {
-    error.value = 'Não foi possível calcular. Selecione Resolver na lousa para tentar de novo.'
-    teacher.value?.react()
+    error.value = 'Não foi possível calcular. Selecione Calcular para tentar de novo.'
   } finally {
     busy.value = false
   }
@@ -271,22 +284,27 @@ onMounted(loadHistory)
       </div>
     </header>
 
-    <section class="classroom" aria-labelledby="title">
-      <div class="classroom-copy">
+    <section class="intro" aria-labelledby="title">
+      <div class="intro-copy">
         <h1 id="title">Calcule passo a passo</h1>
         <p>Veja a ordem das operações e o resultado de cada etapa</p>
       </div>
-      <div class="classroom-stage">
-        <Board ref="board" :item="active" :prepare="() => teacher?.prepare() ?? 0"
-          @line="teacher?.line()" @end="teacher?.finish()" />
-        <Teacher ref="teacher" />
-      </div>
+      <img class="intro-art" src="/images/abertura-calculo.webp" alt="" width="1200" height="500" fetchpriority="high" decoding="async">
     </section>
-    <p class="visually-hidden" role="status" aria-atomic="true">{{ resultAnnouncement }}</p>
 
-    <div class="desk">
-      <form id="editor-panel" class="notebook panel" aria-labelledby="editor-heading" @submit.prevent="solve">
-        <h2 id="editor-heading">Caderno</h2>
+    <div class="panel-nav" role="group" aria-label="Painéis da calculadora">
+      <button
+        v-for="(label, index) in panels"
+        :key="label"
+        type="button"
+        :aria-pressed="visiblePanel === index"
+        :aria-controls="index === 0 ? 'editor-panel' : 'resolution-panel'"
+        @click="showPanel(index)"
+      >{{ label }}</button>
+    </div>
+    <div ref="stage" class="workbench" @scroll.passive="reflectPanel">
+      <form id="editor-panel" class="editor panel" aria-labelledby="editor-heading" @submit.prevent="solve">
+        <h2 id="editor-heading">Expressão</h2>
         <div class="equation-field">
           <span v-if="systemMode" id="equation-1-label" class="equation-label">Equação 1</span>
           <math-field
@@ -337,35 +355,58 @@ onMounted(loadHistory)
 
         <p id="expression-error" class="feedback" :class="{ error }" role="alert">{{ error }}</p>
         <div class="actions">
-          <button class="primary" type="submit" :aria-disabled="busy">{{ busy ? 'Resolvendo…' : 'Resolver na lousa' }}</button>
+          <button class="primary" type="submit" :aria-disabled="busy">{{ busy ? 'Calculando…' : 'Calcular' }}</button>
           <button type="button" class="example" :aria-disabled="plotting" @click="drawPlot">{{ plotting ? 'Traçando…' : 'Traçar gráfico' }}</button>
           <button type="button" class="example" @click="systemMode ? removeEquation() : addEquation()">{{ systemMode ? 'Remover equação' : 'Adicionar equação' }}</button>
           <button type="button" class="example" @click="useExample">Usar exemplo</button>
         </div>
       </form>
-      <section class="history panel" aria-labelledby="history-heading">
-        <h2 id="history-heading" ref="historyHeading" tabindex="-1">Diário de aulas</h2>
-        <p class="feedback history-error" role="alert">{{ historyError }}</p>
-        <button v-if="historyError" ref="historyRetry" class="example" type="button" :aria-disabled="loadingHistory"
-          @click="!loadingHistory && loadHistory()">{{ loadingHistory ? 'Carregando histórico…' : 'Tentar novamente' }}</button>
-        <ul v-else-if="history.length" class="history-list">
-          <li v-for="item in history" :key="item.id">
-            <button class="history-entry" type="button" :aria-pressed="active?.id === item.id" @click="openHistoryItem(item)">
-              <span>{{ item.expression.replaceAll('*', '×').replaceAll('/', '÷') }}</span>
-              <strong>{{ shown(item.result) }}</strong>
-            </button>
-            <button class="example history-reuse" type="button" :disabled="busy"
-              :aria-label="'Usar no editor: ' + item.expression" @click="reuse(item)">Usar no editor</button>
-          </li>
-        </ul>
-        <p v-else-if="loadingHistory" class="empty" role="status">Carregando histórico…</p>
-        <p v-else class="empty">As contas que você resolver ficam salvas aqui.</p>
+
+      <section id="resolution-panel" class="resolution panel" aria-labelledby="resolution-heading">
+        <h2 id="resolution-heading" ref="resolutionHeading" tabindex="-1">Resolução</h2>
+        <template v-if="active">
+          <Transition name="result" mode="out-in" appear>
+            <div :key="active.id" class="answer">
+              <span>{{ resultLabel(active) }}</span>
+              <output aria-live="off" data-testid="result">{{ shown(active.result) }}</output>
+            </div>
+          </Transition>
+          <ol v-if="active.steps.length" class="steps">
+            <li v-for="(step, index) in active.steps" :key="index">
+              <span>{{ step.rule }}</span>
+              <strong>{{ step.equation }}</strong>
+              <p v-if="step.explanation">{{ step.explanation }}</p>
+            </li>
+          </ol>
+          <p v-else class="empty">Esta expressão já é um número.</p>
+        </template>
+        <p v-else class="empty">A resolução aparece aqui depois do cálculo.</p>
       </section>
     </div>
+    <p class="visually-hidden" role="status" aria-atomic="true">{{ resultAnnouncement }}</p>
 
     <section v-if="plotRequest" ref="plotSection" class="graph panel" aria-labelledby="graph-heading">
       <h2 id="graph-heading">Gráfico</h2>
       <Graph :request="plotRequest" @ready="plotReady" @error="plotFailed" />
+    </section>
+
+    <section class="history" aria-labelledby="history-heading">
+      <h2 id="history-heading" ref="historyHeading" tabindex="-1">Histórico</h2>
+      <p class="feedback history-error" role="alert">{{ historyError }}</p>
+      <button v-if="historyError" ref="historyRetry" class="example" type="button" :aria-disabled="loadingHistory"
+        @click="!loadingHistory && loadHistory()">{{ loadingHistory ? 'Carregando histórico…' : 'Tentar novamente' }}</button>
+      <ul v-else-if="history.length" class="history-list">
+        <li v-for="item in history" :key="item.id">
+          <button class="history-entry" type="button" :aria-pressed="active?.id === item.id" @click="openHistoryItem(item)">
+            <span>{{ item.expression.replaceAll('*', '×').replaceAll('/', '÷') }}</span>
+            <strong>{{ shown(item.result) }}</strong>
+          </button>
+          <button class="example history-reuse" type="button" :disabled="busy"
+            :aria-label="'Usar no editor: ' + item.expression" @click="reuse(item)">Usar no editor</button>
+        </li>
+      </ul>
+      <p v-else-if="loadingHistory" class="empty" role="status">Carregando histórico…</p>
+      <p v-else class="empty">As contas que você resolver ficam salvas aqui.</p>
     </section>
   </main>
 </template>

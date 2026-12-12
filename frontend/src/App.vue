@@ -31,6 +31,7 @@ const systemMode = ref(false)
 let lastField = 0
 const active = ref(null)
 const board = ref(null)
+const teacher = ref(null)
 const resultAnnouncement = ref('')
 const history = ref([])
 const error = ref('')
@@ -148,6 +149,7 @@ function clearError() {
 
 function rejectExpression(message, index = 0) {
   error.value = message
+  teacher.value?.react()
   if (/valor de x/.test(message)) {
     xInvalid.value = true
     xField.value.focus()
@@ -227,13 +229,14 @@ async function solve() {
       return
     }
     if (!response.ok) throw new Error()
-    select(await response.json())
-    // A lousa fica acima do caderno: traga o começo da aula para a tela.
-    await nextTick()
+    const item = await response.json()
+    // A lousa fica acima do caderno: traga o começo da aula para a tela antes de o professor sair andando.
     board.value.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    select(item)
     await loadHistory()
   } catch {
     error.value = 'Não foi possível calcular. Selecione Resolver na lousa para tentar de novo.'
+    teacher.value?.react()
   } finally {
     busy.value = false
   }
@@ -274,8 +277,9 @@ onMounted(loadHistory)
         <p>Veja a ordem das operações e o resultado de cada etapa</p>
       </div>
       <div class="classroom-stage">
-        <Board ref="board" :item="active" />
-        <Teacher />
+        <Board ref="board" :item="active" :prepare="() => teacher?.prepare() ?? 0"
+          @line="teacher?.line()" @end="teacher?.finish()" />
+        <Teacher ref="teacher" />
       </div>
     </section>
     <p class="visually-hidden" role="status" aria-atomic="true">{{ resultAnnouncement }}</p>

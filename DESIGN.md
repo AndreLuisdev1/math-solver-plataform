@@ -85,7 +85,7 @@ Direção aprovada em 11 de dezembro de 2026, com a maquete [brand/sala-de-aula.
 | Lousa | Verde, com moldura de madeira, no centro da sala. Ela substitui o painel de resolução: o problema fica no alto e sublinhado, cada passo vem numerado com a igualdade a giz e a regra em texto secundário, e a resposta fica num quadro em giz amarelo. |
 | Legenda | Abaixo da lousa, em uma superfície clara, mostra "Passo n de N" e a justificativa do passo atual. É a fala do professor. |
 | Professor | À direita da lousa no desktop e ao lado da legenda no celular, sem cobrir a lousa. Ele fica de pé no piso, num espaço de tamanho fixo: 18 rem de altura à direita da lousa no desktop e 9 rem abaixo dela no celular, ao lado dos controles da aula. |
-| Controles da aula | **Pular animação** mostra todos os passos de uma vez. **Repetir explicação** recomeça a aula. |
+| Controles da aula | A legenda com a fala do professor, **Pular animação**, que mostra todos os passos de uma vez, e **Repetir explicação**, que recomeça a aula. |
 | Caderno | O editor fica num cartão com borda superior de madeira, a mesa do professor. A ação principal passa a se chamar **Resolver na lousa**. |
 | Diário de aulas | O histórico com o novo nome, ao lado do caderno no desktop e abaixo dele no celular. |
 | Giz | Shantell Sans, sob licença OFL, num subconjunto próprio em WOFF2 de 49,7 KB, com latim e os símbolos das resoluções (− × ÷ ² ³ √ ≈ ≠ ± ₁ ₂ ₃ π ≥ ≤). Δ e ⁿ caem na Inter. A licença está em [brand/licenses](brand/licenses). |
@@ -105,6 +105,16 @@ Direção aprovada em 11 de dezembro de 2026, com a maquete [brand/sala-de-aula.
 - O grão de giz é um filtro SVG (`#giz`, ruído fractal com deslocamento de 1,4 px) aplicado só ao enunciado, às igualdades e à resposta. Com `forced-colors`, o filtro sai.
 - **Pular animação** mostra a aula inteira, e o mesmo botão vira **Repetir explicação**, que recomeça do primeiro passo. O foco continua no botão. Com movimento reduzido, a aula aparece de uma vez e o botão não existe. Se a preferência mudar durante a aula, ela termina na hora.
 - Depois de resolver, a página rola até o começo da lousa. **Usar no editor** volta para o caderno com o foco no campo.
+
+### Professor animado
+
+- No começo de cada aula, a lousa chama `prepare()` do [Teacher.vue](frontend/src/Teacher.vue). O professor anda do lugar dele (x = 0,12, quase de frente) até junto da lousa (x = −0,06, de perfil), e a lousa espera a caminhada e mais 200 ms antes da primeira linha.
+- A cada linha que começa, a lousa emite `line`, e o professor faz o movimento de escrever (Interact). Se a linha começar antes de ele chegar, o braço se mexe na chegada. No fim da aula, ele aponta a resposta (Idle_Gun_Pointing, girado para a lousa) por 1,6 s e volta ao lugar.
+- Um erro de entrada faz o professor recuar (HitRecieve), sem mudar o foco, que continua no caderno. Ele não reage enquanto anda.
+- As animações trocam com esmaecimento cruzado de 0,25 s. A rotação acompanha o sentido da caminhada com amortecimento. Uma conta nova interrompe a aula: o professor segue escrevendo se já está na lousa, ou volta para ela.
+- Fora da tela ou com a aba oculta, a cena não renderiza: o professor vai direto ao lugar, e a aula não espera por ele.
+- A legenda, abaixo da lousa e ao lado do professor, mostra "Passo n de N" e a justificativa do passo, e no fim a resposta. Ela repete o texto da lousa, então fica oculta para o leitor de tela. Com movimento reduzido, a cena 3D não carrega, então não há caminhada nem legenda.
+- `data-action` (idle, walking, writing, pointing, returning, reacting) e `data-strokes` no professor deixam o Playwright seguir a sequência.
 
 Contraste dos pares novos: giz sobre a lousa 8,8:1 no claro e 10,2:1 no escuro, regra em giz suave 7,0:1 e 6,6:1, resposta em giz amarelo 7,1:1 e 7,9:1. A moldura é decorativa e não delimita um controle. Os três pares de giz estão registrados na checagem de contraste, que aprova 49 pares por tema.
 

@@ -1,10 +1,14 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-const props = defineProps({ item: { type: Object, default: null } })
+// prepare: chamada no começo de cada aula animada. Devolve quantos milissegundos esperar antes da primeira linha.
+const props = defineProps({ item: { type: Object, default: null }, prepare: { type: Function, default: null } })
+// line: começou a escrever a linha (índice) · end: a aula animada terminou e a resposta apareceu.
+const emit = defineEmits(['line', 'end'])
 
-// Quantos passos já estão escritos. Enquanto escreve, o passo seguinte é o que está sendo escrito.
+// Quantos passos já estão escritos e se o passo seguinte está sendo escrito agora.
 const written = ref(0)
+const inLine = ref(false)
 const heading = ref(null)
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
 const reduced = ref(motion.matches)
@@ -26,28 +30,44 @@ const answer = computed(() => (props.item?.result ?? '').replace(/ ([=≈]) /g, 
 const writeTime = step => Math.min(1400, Math.max(500, step.equation.length * 45))
 const PAUSE = 350
 
+// A fala do professor: o passo atual durante a aula e a resposta no fim.
+const caption = computed(() => {
+  if (!steps.value.length || reduced.value) return null
+  if (!writing.value) return { lead: label.value + ':', text: answer.value }
+  const step = steps.value[written.value]
+  return { lead: `Passo ${written.value + 1} de ${steps.value.length}.`, text: step.explanation || step.rule }
+})
+
 function stepState(index) {
   if (index < written.value) return 'written'
-  return index === written.value && writing.value ? 'writing' : 'waiting'
+  return index === written.value && inLine.value ? 'writing' : 'waiting'
 }
 
-function next() {
+function writeLine() {
   const step = steps.value[written.value]
+  inLine.value = true
+  emit('line', written.value)
   timer = setTimeout(() => {
+    inLine.value = false
     written.value += 1
-    if (writing.value) next()
+    if (writing.value) writeLine()
+    else emit('end')
   }, writeTime(step) + PAUSE)
 }
 
 function replay() {
   clearTimeout(timer)
+  inLine.value = false
   written.value = reduced.value ? steps.value.length : 0
-  if (writing.value) next()
+  if (writing.value) timer = setTimeout(writeLine, props.prepare?.() ?? 0)
 }
 
 function skip() {
+  const interrupted = writing.value
   clearTimeout(timer)
+  inLine.value = false
   written.value = steps.value.length
+  if (interrupted) emit('end')
 }
 
 function onMotionChange() {
@@ -55,7 +75,8 @@ function onMotionChange() {
   if (reduced.value) skip()
 }
 
-watch(() => props.item, replay)
+// Depois de a página atualizar: o professor decide se anda vendo a lousa já com o tamanho da aula nova.
+watch(() => props.item, replay, { flush: 'post' })
 onMounted(() => motion.addEventListener('change', onMotionChange))
 onBeforeUnmount(() => {
   clearTimeout(timer)
@@ -98,6 +119,8 @@ defineExpose({
     <p v-else class="empty">A resolução aparece aqui depois do cálculo.</p>
   </section>
   <div class="lesson-controls">
+    <!-- A fala repete o texto da lousa, que o leitor de tela já lê. -->
+    <p v-if="caption" class="caption" aria-hidden="true"><b>{{ caption.lead }}</b> {{ caption.text }}</p>
     <!-- Um só botão: o foco continua nele quando a aula termina ou recomeça. -->
     <button v-if="item && steps.length && !reduced" type="button" class="example" @click="writing ? skip() : replay()">
       {{ writing ? 'Pular animação' : 'Repetir explicação' }}

@@ -85,3 +85,75 @@ test('keeps the still teacher when the browser has no WebGL', async ({ page }) =
   await expect(page.locator('.teacher-still')).toBeVisible()
   expect(urls).toEqual([])
 })
+
+// Grava as ações do professor e, com o horário, o começo de cada linha da lousa e de cada movimento do braço.
+const recordLesson = page => page.evaluate(() => {
+  const teacher = document.querySelector('.teacher')
+  const board = document.querySelector('#resolution-panel')
+  window.lesson = { actions: [], lines: [], strokes: [], captions: [] }
+  new MutationObserver(() => {
+    const { actions, strokes } = window.lesson
+    if (actions.at(-1) !== teacher.dataset.action) actions.push(teacher.dataset.action)
+    if (Number(teacher.dataset.strokes) > strokes.length) strokes.push(performance.now())
+  }).observe(teacher, { attributes: true })
+  new MutationObserver(() => {
+    const caption = document.querySelector('.caption')?.textContent
+    if (caption && window.lesson.captions.at(-1) !== caption) window.lesson.captions.push(caption)
+    const writing = board.querySelectorAll('li[data-step="writing"], li[data-step="written"]').length
+    if (board.querySelector('li[data-step="writing"]') && writing > window.lesson.lines.length) window.lesson.lines.push(performance.now())
+  }).observe(board.parentElement, { subtree: true, attributes: true, childList: true, characterData: true })
+})
+
+async function solve(page, latex) {
+  await page.locator('math-field').first().evaluate((element, value) => { element.value = value }, latex)
+  await page.getByRole('button', { name: 'Resolver na lousa', exact: true }).click()
+}
+
+test('walks to the board, writes each line, points at the answer and goes back', async ({ page }) => {
+  await page.goto('/')
+  const teacher = page.locator('.teacher')
+  await expect(teacher).toHaveAttribute('data-state', 'ready', { timeout: 20_000 })
+  await recordLesson(page)
+  await solve(page, '2x+3=11')
+
+  await expect(page.locator('.caption')).toHaveAttribute('aria-hidden', 'true')
+  await expect(teacher).toHaveAttribute('data-action', 'pointing', { timeout: 10_000 })
+  await expect(teacher).toHaveAttribute('data-action', 'idle', { timeout: 10_000 })
+
+  const lesson = await page.evaluate(() => window.lesson)
+  expect(lesson.captions.map(caption => caption.replaceAll('\u00a0', ' ').slice(0, 20))).toEqual(
+    ['Passo 1 de 3. Subtra', 'Passo 2 de 3. Divida', 'Passo 3 de 3. Troque', 'Solução: x = 4'])
+  expect(lesson.actions).toEqual(['walking', 'writing', 'pointing', 'returning', 'idle'])
+  expect(lesson.lines).toHaveLength(3)
+  expect(lesson.strokes).toHaveLength(3)
+  // O braço começa junto com cada linha escrita.
+  lesson.lines.forEach((start, index) => expect(Math.abs(lesson.strokes[index] - start)).toBeLessThan(250))
+})
+
+test('reacts to an input error and keeps the focus in the notebook', async ({ page }) => {
+  await page.goto('/')
+  const teacher = page.locator('.teacher')
+  await expect(teacher).toHaveAttribute('data-state', 'ready', { timeout: 20_000 })
+  await recordLesson(page)
+  await solve(page, '1+')
+  await expect(page.getByRole('alert').filter({ hasText: 'Era esperado um número' })).toBeVisible()
+  await expect(page.locator('math-field').first()).toBeFocused()
+  await expect(teacher).toHaveAttribute('data-action', 'idle')
+  expect(await page.evaluate(() => window.lesson.actions)).toEqual(['reacting', 'idle'])
+})
+
+test('starts the new lesson when another calculation interrupts the first', async ({ page }) => {
+  await page.goto('/')
+  const teacher = page.locator('.teacher')
+  await expect(teacher).toHaveAttribute('data-state', 'ready', { timeout: 20_000 })
+  await solve(page, 'x^3-6x^2+11x-6=0')
+  await expect(teacher).toHaveAttribute('data-strokes', '2', { timeout: 10_000 })
+  await recordLesson(page)
+  await solve(page, '2x+3=11')
+  await expect(page.getByTestId('result')).toHaveText('x = 4')
+  await expect(teacher).toHaveAttribute('data-action', 'idle', { timeout: 15_000 })
+  const lesson = await page.evaluate(() => window.lesson)
+  expect(lesson.actions).toEqual(['writing', 'pointing', 'returning', 'idle'])
+  expect(lesson.strokes).toHaveLength(3)
+  await expect(page.locator('#resolution-panel li')).toHaveCount(3)
+})

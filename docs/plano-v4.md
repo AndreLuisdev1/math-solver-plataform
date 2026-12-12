@@ -33,15 +33,17 @@ Na v4, a calculadora vira uma sala de aula. Um professor 3D fica ao redor de uma
 
 **Aceite.** A página abre com a mesma estrutura de antes e o professor aparece depois, sem deslocar o layout. O Playwright confirma o caminho com WebGL e o caminho com movimento reduzido. A medição de abertura respeita o limite de 300 ms. Todos os testes atuais continuam passando.
 
-## Fase 16 · A lousa e a escrita a giz — em revisão
+## Fase 16 · A lousa e a escrita a giz — concluída
 
-A lousa entrou na sala no lugar do painel de resolução, e o editor e o histórico foram para a mesa abaixo dela, com os nomes da maquete: Caderno, **Resolver na lousa** e Diário de aulas. A navegação entre os painéis no celular saiu. Os testes de conteúdo do Playwright rodam com movimento reduzido e leem a lousa pronta. A escrita animada tem a própria suíte, em `lousa.spec.js`. Os detalhes estão na seção Lousa do [DESIGN.md](../DESIGN.md).
+[PR #24](https://github.com/AndreLuisdev1/math-solver-plataform/pull/24). A lousa entrou na sala no lugar do painel de resolução, e o editor e o histórico foram para a mesa abaixo dela, com os nomes da maquete: Caderno, **Resolver na lousa** e Diário de aulas. A navegação entre os painéis no celular saiu. Os testes de conteúdo do Playwright rodam com movimento reduzido e leem a lousa pronta. A escrita animada tem a própria suíte, em `lousa.spec.js`. Os detalhes estão na seção Lousa do [DESIGN.md](../DESIGN.md).
 
 **Entrega.** A resolução vira a lousa: cada passo da API é escrito a giz em sequência, com a regra, a igualdade e a justificativa. A resposta final fica destacada na lousa. Equações, sistemas e contas usam o mesmo componente. Com movimento reduzido, tudo aparece de uma vez.
 
 **Aceite.** `2x + 3 = 11` escreve os três passos na ordem e termina em `x = 4`. O texto da lousa é o mesmo da API, legível por leitor de tela e selecionável. O botão de pular mostra tudo na hora. A lousa cabe em 320 px sem rolagem horizontal, nos dois temas.
 
-## Fase 17 · Professor animado e sincronizado
+## Fase 17 · Professor animado e sincronizado — em revisão
+
+O professor anda até a lousa, mexe o braço no início de cada linha, aponta a resposta e volta. Ele reage a erros de entrada, e uma legenda mostra a explicação do passo. A sequência e a sincronia do braço (menos de 250 ms de diferença) são verificadas no Playwright com o WebGL do SwiftShader. A fluidez numa GPU integrada precisa da sua conferência num navegador comum. Os detalhes estão na seção Professor animado do [DESIGN.md](../DESIGN.md).
 
 **Entrega.** O professor anda até a lousa quando o cálculo começa, escreve a cada passo, aponta a resposta final, reage a um erro de entrada e volta ao lugar. As falas mostram a justificativa de cada passo em balão ou legenda. As animações se misturam sem cortes, e um novo cálculo interrompe a aula anterior com elegância.
 

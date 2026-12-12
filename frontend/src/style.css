@@ -164,6 +164,20 @@ a { color: var(--link-fg); text-underline-offset: .2em; }
   padding-block: var(--p-space-16);
 }
 
+.caption {
+  flex: 1 1 14rem;
+  margin: 0;
+  padding: var(--p-space-8) var(--p-space-12);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-control);
+  background: var(--card-bg);
+  color: var(--card-fg);
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+
+.caption b { color: var(--link-fg); }
+
 .teacher {
   grid-area: teacher;
   position: relative;

@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test'
 
 // O CI não tem GPU: o WebGL roda no SwiftShader.
-test.use({ launchOptions: { args: ['--enable-unsafe-swiftshader'] } })
+test.use({ launchOptions: { args: ['--enable-unsafe-swiftshader'] }, reducedMotion: 'no-preference' })
 
 const layout = page => page.evaluate(() =>
-  ['.intro', '.workbench', '.history'].map(selector => {
+  ['.classroom', '.board', '.desk', '.history'].map(selector => {
     const { top, height } = document.querySelector(selector).getBoundingClientRect()
     return [selector, Math.round(top), Math.round(height)]
   }))

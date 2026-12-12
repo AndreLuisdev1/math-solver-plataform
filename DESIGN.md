@@ -84,7 +84,7 @@ Direção aprovada em 11 de dezembro de 2026, com a maquete [brand/sala-de-aula.
 | Sala | Parede na família azul da marca, com linhas suaves, e piso de madeira. No tema escuro, a mesma sala à noite. |
 | Lousa | Verde, com moldura de madeira, no centro da sala. Ela substitui o painel de resolução: o problema fica no alto e sublinhado, cada passo vem numerado com a igualdade a giz e a regra em texto secundário, e a resposta fica num quadro em giz amarelo. |
 | Legenda | Abaixo da lousa, em uma superfície clara, mostra "Passo n de N" e a justificativa do passo atual. É a fala do professor. |
-| Professor | À direita da lousa no desktop e ao lado da legenda no celular, sem cobrir a lousa. Desde a Fase 15 ele fica de pé no piso da abertura, num espaço de tamanho fixo (12,5 rem de altura no celular e 18 rem no desktop), e ganha a lousa na Fase 16. |
+| Professor | À direita da lousa no desktop e ao lado da legenda no celular, sem cobrir a lousa. Ele fica de pé no piso, num espaço de tamanho fixo: 18 rem de altura à direita da lousa no desktop e 9 rem abaixo dela no celular, ao lado dos controles da aula. |
 | Controles da aula | **Pular animação** mostra todos os passos de uma vez. **Repetir explicação** recomeça a aula. |
 | Caderno | O editor fica num cartão com borda superior de madeira, a mesa do professor. A ação principal passa a se chamar **Resolver na lousa**. |
 | Diário de aulas | O histórico com o novo nome, ao lado do caderno no desktop e abaixo dele no celular. |
@@ -97,6 +97,14 @@ Direção aprovada em 11 de dezembro de 2026, com a maquete [brand/sala-de-aula.
 - A cena só renderiza com o professor visível e a aba ativa. Com movimento reduzido ou sem WebGL, a imagem parada fica no lugar e o three.js não é baixado. Se a preferência de movimento mudar com a página aberta, a cena é descartada ou carregada.
 - O modelo [professor.glb](frontend/src/assets/professor.glb) sai de `node scripts/build-teacher.mjs business-man.glb`. O script mantém Idle, Walk, Wave, Interact, Idle_Gun_Pointing e HitRecieve e comprime com meshopt e quantização: 6.634 triângulos, 500 KB (281 KB com gzip). A origem e a licença estão em [brand/licenses/Quaternius-CC0.txt](brand/licenses/Quaternius-CC0.txt).
 - Para trocar o enquadramento, ajuste a câmera em `teacher-scene.js` e gere de novo a imagem parada, capturando o canvas com a parede escondida, para as duas versões continuarem iguais.
+
+### Lousa
+
+- [Board.vue](frontend/src/Board.vue) mostra o enunciado sublinhado, os passos numerados e a resposta num quadro em giz amarelo. O enunciado troca `*`, `/` e `-` por ×, ÷ e − e mostra os expoentes numéricos sobrescritos. Os passos são o texto da API, sem reescrita: a regra e a justificativa em Inter, e a igualdade na fonte de giz.
+- Cada igualdade é escrita da esquerda para a direita com `clip-path`, em 0,5 a 1,4 s conforme o tamanho e com uma pausa de 350 ms entre os passos. A regra aparece antes da igualdade, e a justificativa, depois. A resposta entra quando o último passo termina. Os passos ainda não escritos ficam transparentes, então o layout não se mexe, o leitor de tela já lê a aula inteira e o texto pode ser selecionado.
+- O grão de giz é um filtro SVG (`#giz`, ruído fractal com deslocamento de 1,4 px) aplicado só ao enunciado, às igualdades e à resposta. Com `forced-colors`, o filtro sai.
+- **Pular animação** mostra a aula inteira, e o mesmo botão vira **Repetir explicação**, que recomeça do primeiro passo. O foco continua no botão. Com movimento reduzido, a aula aparece de uma vez e o botão não existe. Se a preferência mudar durante a aula, ela termina na hora.
+- Depois de resolver, a página rola até o começo da lousa. **Usar no editor** volta para o caderno com o foco no campo.
 
 Contraste dos pares novos: giz sobre a lousa 8,8:1 no claro e 10,2:1 no escuro, regra em giz suave 7,0:1 e 6,6:1, resposta em giz amarelo 7,1:1 e 7,9:1. A moldura é decorativa e não delimita um controle. Os três pares de giz estão registrados na checagem de contraste, que aprova 49 pares por tema.
 
@@ -122,7 +130,7 @@ Início, Sobre e Contato entram só após aprovação da marca e confirmação d
 2. Use [tweakcn](https://tweakcn.com/) para explorar temas. Importe brand/tweakcn.css como ponto de partida. Se aprovar uma mudança, revise o papel de cada cor e transcreva os valores para frontend/src/tokens.json. Rode node scripts/build-brand.mjs para regenerar a exportação, os tokens CSS e a demo. O CSS de tweakcn nunca é fonte de estilo da aplicação. As famílias azul e grafite continuam sendo a base.
 3. Use [Better Interface](https://www.ui-skills.com/skills/jakubkrehel/better-interface) para revisar acessibilidade, layout, voz, tipografia, cor, acabamento e movimento na tela renderizada. A revisão usa as skills better-* locais, instaladas de https://github.com/jakubkrehel/skills no commit 0a657ea. Use Playwright para comprovar os fluxos e verificar os dois temas.
 
-Cue e tweakcn são ferramentas de design. A aplicação usa componentes Vue e CSS nativo, sem instalar React, shadcn ou uma biblioteca de animação para essas referências. Use ilustrações próprias empacotadas em tamanho adequado, com dimensões fixadas e texto alternativo apenas quando a imagem transmitir informação. O professor aparece num esmaecimento de 700 ms, e o indicador de tema e o resultado usam transições de 180 ms. Expressão e Resolução têm a mesma largura e altura dentro da bancada. Em telas estreitas, a bancada pode deslizar entre os dois painéis por gesto ou botões. A página mantém a margem de 16 px e não desliza na horizontal. Os estados ficam imediatamente disponíveis com movimento reduzido.
+Cue e tweakcn são ferramentas de design. A aplicação usa componentes Vue e CSS nativo, sem instalar React, shadcn ou uma biblioteca de animação para essas referências. Use ilustrações próprias empacotadas em tamanho adequado, com dimensões fixadas e texto alternativo apenas quando a imagem transmitir informação. O professor aparece num esmaecimento de 700 ms, a resposta entra na lousa como um carimbo de giz em 700 ms, e o indicador de tema usa transições de 180 ms. A sala fica no alto da página, e o caderno e o diário de aulas ficam lado a lado na mesa abaixo dela, empilhados em telas estreitas. A página mantém a margem de 16 px e não desliza na horizontal. Os estados ficam imediatamente disponíveis com movimento reduzido.
 
 ## Fluxo de trabalho
 

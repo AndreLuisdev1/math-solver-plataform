@@ -2,13 +2,8 @@ import { expect, test } from '@playwright/test'
 
 async function enter(page, latex) {
   await page.waitForFunction(() => customElements.get('math-field'))
-  const expressionPanel = page.getByRole('group', { name: 'Painéis da calculadora' }).getByRole('button', { name: 'Expressão' })
-  if (await expressionPanel.isVisible()) {
-    await expressionPanel.click()
-    await expect(expressionPanel).toHaveAttribute('aria-pressed', 'true')
-  }
   await page.locator('math-field').evaluate((element, value) => { element.value = value }, latex)
-  await page.getByRole('button', { name: 'Calcular', exact: true }).click()
+  await page.getByRole('button', { name: 'Resolver na lousa', exact: true }).click()
 }
 
 test('calculates an exact sine in degrees and explains the step', async ({ page }) => {
@@ -57,7 +52,7 @@ test('asks for x, calculates with it and restores it from the history', async ({
   await expect(field).toHaveAttribute('aria-invalid', 'true')
 
   await field.fill('3')
-  await page.getByRole('button', { name: 'Calcular', exact: true }).click()
+  await page.getByRole('button', { name: 'Resolver na lousa', exact: true }).click()
   await expect(page.getByTestId('result')).toHaveText('10')
   await expect(page.getByText('x = 3', { exact: true })).toBeVisible()
   await expect(page.getByText('3 + 7 = 10', { exact: true })).toBeVisible()
